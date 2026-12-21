@@ -1,4 +1,4 @@
-# Brio Plus 国服版
+# Brio 奶龙版 国服版
 
 基于 [Etheirys/Brio](https://github.com/Etheirys/Brio) 的 6e2f561，合入 [MeowZWR/Brio 国服版](https://github.com/MeowZWR/Brio/tree/0.8.0.13-cn) 的 12d1080。主仓库保留官方 Brio.API 子模块和工作流。VFX 功能的原开发者是 **Crescent**。[README 中的批量拍摄流程与环境设置建议](README.md#first)也由 Crescent 提供。0.8.2.0 的特效和缩略图逻辑基于用户提供的 BrioVfx-IconFix-1111-1207.7z 中的程序集反编译、整理和适配。原包未附原始工程，移植后的行为需要游戏内对照验证。
 
@@ -7,9 +7,15 @@
 各版本保留内部标识 Brio 和 /brio 命令，以兼容既有 IPC 和配置。原版、基础版、VFX 版每次只启用一个。
 
 1. 退出集体动作，备份国服 Dalamud 配置目录内的 Brio.json 和 Brio 文件夹，保留原场景副本。首次启动可能把表情收藏写到 EmoteFavorites.json。
-2. 停用原版 Brio。在国服 Dalamud 的开发插件设置中添加所选版本解压目录下的 Brio.dll，保存后在开发插件列表启用 Brio Plus。保留同目录内的依赖、runtimes 和 tools。不要覆盖原版安装目录。
+2. 停用原版 Brio。在国服 Dalamud 的开发插件设置中添加所选版本解压目录下的 Brio.dll，保存后在开发插件列表启用 Brio 奶龙版。保留同目录内的依赖、runtimes 和 tools。不要覆盖原版安装目录。
 3. 输入 /brio 打开窗口。0.8.1.0 用于验证中文界面、发型、面彩、状态图标和旧场景。0.8.2.0 包含基础版功能，另有特效拍摄和物体缩略图。
 4. 回退时先停止拍摄并退出集体动作，停用当前开发插件，移除该开发路径，改用基础版或重新启用原版。旧版可能无法识别新增的三种绑定特效，请使用旧场景副本。如需恢复旧配置，在游戏退出后还原备份。
+
+## 0.8.2.2 奶龙版验收
+
+- 确认标题为 Brio 奶龙版 [v0.8.2.2]。在动画控制中选星芒雪橇，加载后检查主座骑姿、星芒铃铛 15086、独立暂停和还原坐骑。试用无名坐骑 #131 查询炮击。
+- 在目标特效中分别选择施放者和目标。用支持双端绑定的资源测试移动、换绑、复制、重播和保存读取。再测试只有一个角色的旧场景。
+- [完整操作与限制](README.md#lookup)。离线验证覆盖索引和安装包，游戏内的骨骼、特效和实际窗口需在集体动作里验证。
 
 ## 0.8.2.1 资源目录与动作验收
 
@@ -42,6 +48,6 @@
 $sdk = "$env:LOCALAPPDATA\Microsoft\dotnet"
 $env:PATH = "$sdk;$env:PATH"
 $env:DOTNET_ROOT = $sdk
-$test = Join-Path $env:TEMP ("BrioPlus-" + [guid]::NewGuid())
-dotnet run -c Release --project Tests/PackageCheck -- ..\release\BrioPlus-CN-0.8.2.1.zip $test (Get-Command ffmpeg.exe).Source
+$test = Join-Path $env:TEMP ("BrioNailong-" + [guid]::NewGuid())
+dotnet run -c Release --project Tests/PackageCheck -- ..\release\BrioNailong-CN-0.8.2.2.zip $test (Get-Command ffmpeg.exe).Source
 ~~~

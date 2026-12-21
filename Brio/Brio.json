@@ -1,11 +1,11 @@
 ﻿{
   "Author": "Minmoose, Asgard, MeowZWR and contributors / LainElaina & KanameMadoka520",
-  "Name": "Brio Plus",
+  "Name": "Brio 奶龙版",
   "InternalName": "Brio",
-  "AssemblyVersion": "0.8.2.1",
-  "Description": "Brio Plus 国服版\n支持角色外观与骨骼编辑、动作时间轴、灯光、镜头和世界物体管理。\n输入 /brio 打开主窗口。与原版 Brio 共用插件标识，请勿同时启用。",
+  "AssemblyVersion": "0.8.2.2",
+  "Description": "Brio 奶龙版（国服）\n支持角色外观与骨骼编辑、动作时间轴、灯光、镜头和世界物体管理。\n输入 /brio 打开主窗口。与原版 Brio 共用插件标识，请勿同时启用。",
   "ApplicableVersion": "any",
-  "RepoUrl": "https://github.com/Etheirys/Brio",
+  "RepoUrl": "https://github.com/LainElaina/Brio-nailong",
   "Tags": [
     "gpose",
     "brio",
@@ -17,8 +17,8 @@
   "LoadSync": false,
   "CanUnloadAsync": false,
   "LoadPriority": 0,
-  "IconUrl": "https://raw.githubusercontent.com/Etheirys/Brio/main/Resources/Images/BrioIcon.png",
+  "IconUrl": "https://raw.githubusercontent.com/LainElaina/Brio-nailong/main/Resources/Images/BrioIcon.png",
   "Punchline": "国服集体动作工具，支持角色摆姿、镜头和场景编辑。",
-  "Changelog": "合并 XIV-preview 的模型、特效和场景组路径，支持导入待补图清单，按坐骑名称和技能阶段查找动画。",
+  "Changelog": "新增坐骑动画面板、原生骑姿与通用动作检索。目标特效可以分别指定施放者和接收者。",
   "AcceptsFeedback": false
 }

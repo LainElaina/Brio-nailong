@@ -339,6 +339,35 @@ public class WorldObjectService : MediatorSubscriberBase
         return _framework.RunOnFrameworkThread(() => SpawnActorVfxOnTargetInternal(path, target, targetName, kind));
     }
 
+    internal IEnumerable<ActorEntity> VfxActors => _entityManager.TryGetAllActors()
+        .Where(actor => actor.GameObject is ICharacter character && character.IsValid());
+
+    internal void SpawnTargetVfx(string path, ActorEntity? caster, ActorEntity? receiver)
+    {
+        _framework.RunOnFrameworkThread(() =>
+        {
+            if (!_gPoseService.IsGPosing) return;
+            if ((caster != null && !VfxActors.Contains(caster)) ||
+                (receiver != null && !VfxActors.Contains(receiver)))
+            {
+                Brio.NotifyError("施放者或目标已离场，请重新选择。");
+                return;
+            }
+            string targetName;
+            IGameObject? target;
+            if (receiver != null)
+            {
+                target = receiver.GameObject;
+                targetName = receiver.FriendlyName;
+            }
+            else target = ResolveActorVfxTarget(out _, out targetName);
+
+            if (target is not ICharacter || SpawnActorVfxOnTargetInternal(path, target, targetName,
+                    ActorVfxObject.ActorVfxKind.Target, caster?.GameObject, caster?.FriendlyName) == null)
+                Brio.NotifyError("目标特效生成失败，请检查演员、特效路径和客户端支持。");
+        });
+    }
+
     private static bool IsActorSafeToSpawnOn(IGameObject? target, string kindName, string path)
     {
         if (target == null || target.Address == IntPtr.Zero)
@@ -371,7 +400,8 @@ public class WorldObjectService : MediatorSubscriberBase
         return target == null ? null : SpawnActorVfxOnTargetInternal(path, target, targetName, kind);
     }
 
-    private unsafe ActorVfxObject? SpawnActorVfxOnTargetInternal(string path, IGameObject target, string targetName, ActorVfxObject.ActorVfxKind kind = ActorVfxObject.ActorVfxKind.Actor)
+    private unsafe ActorVfxObject? SpawnActorVfxOnTargetInternal(string path, IGameObject target, string targetName,
+        ActorVfxObject.ActorVfxKind kind = ActorVfxObject.ActorVfxKind.Actor, IGameObject? caster = null, string? casterName = null)
     {
         string text = ActorVfxObject.KindName(kind);
         if (!_gPoseService.IsGPosing || string.IsNullOrWhiteSpace(path) || target == null || target.Address == IntPtr.Zero)
@@ -388,7 +418,8 @@ public class WorldObjectService : MediatorSubscriberBase
             Brio.Log.Warning($"[ActorVfx诊断] C: 闸门拦截（进入生成前就返回） path={path} 原因={value}（{text}）");
             return null;
         }
-        if (!IsActorSafeToSpawnOn(target, text, path))
+        if (!target.IsValid() || !IsActorSafeToSpawnOn(target, text, path) ||
+            (caster != null && (!caster.IsValid() || !IsActorSafeToSpawnOn(caster, "施放者", path))))
         {
             return null;
         }
@@ -398,7 +429,7 @@ public class WorldObjectService : MediatorSubscriberBase
             return null;
         }
         _vfxService.RemoveHandledVFX(path);
-        global::Brio.Game.VFX.Intertop.VfxData* ptr = _vfxService.CreateActorVFX(path, target);
+        global::Brio.Game.VFX.Intertop.VfxData* ptr = _vfxService.CreateActorVFX(path, caster ?? target, target);
         if (ptr == null)
         {
             Brio.Log.Warning("在 '" + targetName + "' 上创建特效失败：" + path);
@@ -409,7 +440,7 @@ public class WorldObjectService : MediatorSubscriberBase
             Position = target.Position,
             Rotation = Quaternion.Identity,
             Scale = new Vector3(1f, 1f, 1f)
-        }, kind);
+        }, kind, caster, casterName);
         actorVfxObject.SetIndex(_spawnedObjects.Add(actorVfxObject));
         CreateAndAttachEntity(actorVfxObject);
         return actorVfxObject;
@@ -533,18 +564,17 @@ public class WorldObjectService : MediatorSubscriberBase
                     Brio.Log.Warning($"场景中的特效目标不存在或重名，跳过绑定：{dto.ActorVfxTargetName}");
                     return;
                 }
-                if (gameObject != null)
+                var caster = FindActorGameObjectByName(dto.ActorVfxCasterName);
+                if (dto.ActorVfxCasterName != null && caster == null)
                 {
-                    string targetName2 = (string.IsNullOrWhiteSpace(dto.ActorVfxTargetName) ? "本地角色" : dto.ActorVfxTargetName);
-                    ActorVfxObject? actorVfxObject = SpawnActorVfxOnTargetInternal(dto.Path, gameObject, targetName2, kind);
-                    if (actorVfxObject != null)
-                    {
-                        if (dto.Color.HasValue)
-                        {
-                            actorVfxObject.Color = dto.Color.Value;
-                        }
-                        MoveToFolder(actorVfxObject, folder);
-                    }
+                    Brio.Log.Warning($"场景中的施放者不存在或重名，跳过绑定：{dto.ActorVfxCasterName}");
+                    return;
+                }
+                var effect = SpawnActorVfxOnTargetInternal(dto.Path, gameObject, dto.ActorVfxTargetName!, kind, caster, dto.ActorVfxCasterName);
+                if (effect != null)
+                {
+                    if (dto.Color.HasValue) effect.Color = dto.Color.Value;
+                    MoveToFolder(effect, folder);
                 }
             });
             break;
@@ -620,7 +650,7 @@ public class WorldObjectService : MediatorSubscriberBase
                     IGameObject? targetObject = actorVfxObject.TargetObject;
                     if (targetObject != null)
                     {
-                        ActorVfxObject? actorVfxObject2 = SpawnActorVfxOnTargetInternal(obj.Path, targetObject, actorVfxObject.TargetName, actorVfxObject.Kind);
+                        ActorVfxObject? actorVfxObject2 = SpawnActorVfxOnTargetInternal(obj.Path, targetObject, actorVfxObject.TargetName, actorVfxObject.Kind, actorVfxObject.CasterObject, actorVfxObject.CasterName);
                         if (actorVfxObject2 != null)
                         {
                             actorVfxObject2.Color = actorVfxObject.Color;

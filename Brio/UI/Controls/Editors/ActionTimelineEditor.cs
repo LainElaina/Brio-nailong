@@ -35,6 +35,7 @@ public class ActionTimelineEditor
 
     private string _cameraPath = string.Empty;
     private ActionTimelineCapability _capability = null!;
+    private readonly MountMotionPanel _mountMotions = new();
     private bool _delimitSpeed = false;
     
     // Penumbra XCP 相关服务
@@ -126,6 +127,7 @@ public class ActionTimelineEditor
         DrawBaseOverride();
         DrawBlend();
         DrawOverallSpeed(drawAdvanced);
+        _mountMotions.Draw(capability);
 
         if(!drawAdvanced)
         {

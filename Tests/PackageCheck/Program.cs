@@ -26,7 +26,8 @@ static void Check(bool ok, string name)
 }
 var asm = AssemblyLoadContext.Default.LoadFromAssemblyPath(Path.Combine(bin, "Brio.dll"));
 var manifest = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(bin, "Brio.json"))).RootElement;
-Check(manifest.GetProperty("Name").GetString() == "Brio Plus" &&
+var nailong = asm.GetName().Version! >= new Version(0, 8, 2, 2);
+Check(manifest.GetProperty("Name").GetString() == (nailong ? "Brio 奶龙版" : "Brio Plus") &&
     manifest.GetProperty("InternalName").GetString() == "Brio" &&
     manifest.GetProperty("DalamudApiLevel").GetInt32() == 15 &&
     manifest.GetProperty("AssemblyVersion").GetString() == asm.GetName().Version!.ToString(), "CN manifest " + asm.GetName().Version);
@@ -70,6 +71,30 @@ if (asm.GetName().Version! >= new Version(0, 8, 2, 1))
         Check(known.Count - size == count, $"{property} {count} unique paths");
     }
     var missing = (IReadOnlyList<string>)pathType.GetProperty("MissingPreviewPaths")!.GetValue(db)!;
+    if (nailong)
+    {
+        Check(asm.GetType("Brio.Brio", true)!.GetField("Name")!.GetRawConstantValue()!.Equals("Brio 奶龙版")
+              && manifest.GetProperty("RepoUrl").GetString() == "https://github.com/LainElaina/Brio-nailong", "title and repository");
+        foreach (var (kind, expected) in new[] { ("BulkThumbnail", 8916), ("BulkVfxCapture", 7386) })
+        {
+            var cap = asm.GetType($"Brio.Capabilities.World.{kind}Capability", true)!;
+            var queue = System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(cap);
+            var entries = new List<string>();
+            cap.GetField("<Paths>k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(queue, entries);
+            cap.GetMethod("AddPaths")!.Invoke(queue, [missing.Concat(missing)]);
+            Check(entries.Count == expected && entries.Distinct().Count() == expected, $"{kind} queue {expected} unique entries");
+        }
+        var catalog = asm.GetType("Brio.Resources.Extra.MountMotionCatalog", true)!;
+        var rideType = catalog.GetNestedType("Ride", BindingFlags.NonPublic)!;
+        var motionType = catalog.GetNestedType("Motion", BindingFlags.NonPublic)!;
+        var ride = Activator.CreateInstance(rideType, [(ushort)419, "m0996", "星芒雪橇", (ushort)0])!;
+        var motion = Activator.CreateInstance(motionType, [(ushort)15086, "mount_sp/m0996/mon_sp001", "15086  星芒铃铛", "m0996", false, 4])!;
+        var other = Activator.CreateInstance(rideType, [(ushort)1, "d0001", "专属陆行鸟", (ushort)0])!;
+        var matches = motionType.GetMethod("Matches", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        Check((bool)matches.Invoke(motion, [ride, 4, "星芒"])! && (bool)matches.Invoke(motion, [ride, 0, "15086"])!
+            && !(bool)matches.Invoke(motion, [other, 0, ""])! && !(bool)matches.Invoke(motion, [ride, 1, ""])!,
+            "mount model and category filtering");
+    }
     Check(missing.All(known.Contains) && missing.Distinct(StringComparer.OrdinalIgnoreCase).Count() == 16302
         && missing.Count(s => s.EndsWith(".mdl")) == 8070 && missing.Count(s => s.EndsWith(".sgb")) == 846
         && missing.Count(s => s.EndsWith(".avfx")) == 7386, "preview backlog is a subset of the catalog");
@@ -93,6 +118,13 @@ var dto = Activator.CreateInstance(dtoType)!;
 Check(targetName.GetValue(dto) == null, "legacy scene target defaults to null");
 targetName.SetValue(dto, "测试角色");
 Check((string?)targetName.GetValue(dto) == "测试角色", "actor binding property");
+if (nailong)
+{
+    var caster = dtoType.GetProperty("ActorVfxCasterName")!;
+    Check(caster.GetValue(dto) == null, "legacy caster follows target");
+    caster.SetValue(dto, "施放者");
+    Check((string?)targetName.GetValue(dto) == "测试角色" && (string?)caster.GetValue(dto) == "施放者", "independent caster and receiver");
+}
 object? Call(string type, string method, params object?[] values)
     => asm.GetType("Brio." + type, true)!.GetMethod(method, BindingFlags.Public | BindingFlags.Static)!.Invoke(null, values);
 var types = asm.GetType("Brio.Game.WorldObjects.WorldObjectType", true)!;

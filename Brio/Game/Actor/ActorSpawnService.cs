@@ -263,16 +263,25 @@ public class ActorSpawnService : MediatorSubscriberBase
         }
     }
 
+    internal bool IsInGPose => _clientState.IsGPosing;
+
     public unsafe void CreateCompanion(ICharacter character, CompanionContainer container)
     {
+        if(!character.IsValid() || !character.HasCompanionSlot()) return;
         DestroyCompanion(character);
-        publicSetCompanion(character, container.Kind, (short)container.Id);
+        if(container.Kind == CompanionKind.None || container.Id == 0) return;
 
-        // We need to wait for the companion to be ready before we can draw it.
-        var companionNative = &((FFXIVClientStructs.FFXIV.Client.Game.Character.Companion*)character.Native()->ChildObject)->Character.GameObject;
+        publicSetCompanion(character, container.Kind, (short)container.Id);
+        // Resolve the child again on every tick. The user can switch mounts or remove
+        // the actor before the renderer finishes loading the previous one.
+        bool Matches() => character.IsValid() && character.HasCompanionSlot() && character.GetCompanionInfo() == container;
         _framework.RunUntilSatisfied(
-            () => character.CalculateCompanionInfo(out var info) && info.Kind == container.Kind && info.Id == container.Id && companionNative->IsReadyToDraw(),
-            (_) => companionNative->EnableDraw(),
+            () => !character.IsValid() || (Matches() && character.Native()->ChildObject->IsReadyToDraw()),
+            success =>
+            {
+                if(success && Matches() && character.Native()->ChildObject->IsReadyToDraw())
+                    character.Native()->ChildObject->EnableDraw();
+            },
             1000,
             dontStartFor: 1
         );

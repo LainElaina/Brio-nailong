@@ -1,3 +1,4 @@
+using Brio.Entities.Actor;
 using Brio.Game.WorldObjects.Objects;
 using Brio.Config;
 using Brio.Game.Core;
@@ -236,6 +237,8 @@ public class CatalogWindow : Window, IDisposable
         }
     }
 
+    private ActorEntity? _vfxCaster;
+    private ActorEntity? _vfxReceiver;
     private int _vfxMode;
     private static readonly string[] VfxModes = ["自动识别", "角色特效", "状态特效", "目标特效"];
 
@@ -243,6 +246,18 @@ public class CatalogWindow : Window, IDisposable
     {
         ImGui.SetNextItemWidth(-1);
         ImGui.Combo("###vfx_mode", ref _vfxMode, VfxModes, VfxModes.Length);
+        if (_vfxMode == 3 && _worldObjectService.ActorVfxLifecycleAvailable)
+        {
+            var actors = _worldObjectService.VfxActors.ToList();
+            if (VfxActorPicker.Draw("施放者", "跟随目标（自身）", actors, _vfxCaster, out var caster,
+                _vfxCaster != null && !actors.Contains(_vfxCaster) ? "重新选择" : null))
+                _vfxCaster = caster;
+            if (VfxActorPicker.Draw("目标", $"当前选择 · {_worldObjectService.ActorVfxTargetName}", actors,
+                _vfxReceiver, out var receiver, _vfxReceiver != null && !actors.Contains(_vfxReceiver) ? "重新选择" : null))
+                _vfxReceiver = receiver;
+            ImGui.TextDisabled("连线或投射效果请分别选择两名演员。");
+            return;
+        }
         ImGui.TextDisabled(_worldObjectService.ActorVfxLifecycleAvailable
             ? $"特效绑定目标：{_worldObjectService.ActorVfxTargetName}"
             : "当前客户端无法管理绑定特效，仅可使用静态特效");
@@ -992,10 +1007,10 @@ public class CatalogWindow : Window, IDisposable
             case ObjectPathKind.Model: _worldObjectService.SpawnBgObject(path); break;
             case ObjectPathKind.VFX:
                 if(_vfxMode == 0) _worldObjectService.SpawnStaticVfx(path);
+                else if(_vfxMode == 3) _worldObjectService.SpawnTargetVfx(path, _vfxCaster, _vfxReceiver);
                 else _worldObjectService.SpawnActorVfx(path, _vfxMode switch
                 {
                     2 => ActorVfxObject.ActorVfxKind.Status,
-                    3 => ActorVfxObject.ActorVfxKind.Target,
                     _ => ActorVfxObject.ActorVfxKind.Actor
                 });
                 break;
@@ -1192,7 +1207,10 @@ public class CatalogWindow : Window, IDisposable
     private void OnGPoseStateChange(bool newState)
     {
         if(!newState)
+        {
+            _vfxCaster = _vfxReceiver = null;
             IsOpen = false;
+        }
     }
 
     public void Dispose()

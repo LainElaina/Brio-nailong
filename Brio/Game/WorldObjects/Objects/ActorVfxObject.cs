@@ -72,6 +72,9 @@ public class ActorVfxObject : WorldObject
 
     public DateTime DeadSince { get; private set; }
 
+    // Null means that the caster follows the target, including when retargeted.
+    public IGameObject? CasterObject { get; private set; }
+    public string? CasterName { get; private set; }
     public IGameObject? TargetObject => _target;
 
     public string TargetName { get; private set; } = string.Empty;
@@ -207,7 +210,8 @@ public class ActorVfxObject : WorldObject
         };
     }
 
-    public unsafe ActorVfxObject(string path, VfxData* vfx, IGameObject target, string targetName, VFXService vfxService, Transform transform, ActorVfxKind kind = ActorVfxKind.Actor)
+    public unsafe ActorVfxObject(string path, VfxData* vfx, IGameObject target, string targetName, VFXService vfxService, Transform transform, ActorVfxKind kind = ActorVfxKind.Actor,
+        IGameObject? caster = null, string? casterName = null)
     {
         Path = path;
         _vfx = vfx;
@@ -217,6 +221,8 @@ public class ActorVfxObject : WorldObject
         Transform = transform;
         OriginalTransform = transform;
         Kind = kind;
+        CasterObject = caster;
+        CasterName = casterName;
         FriendlyName = KindName(kind);
         _vfxService.ActorVfxRemoved += OnActorVfxRemoved;
     }
@@ -314,7 +320,13 @@ public class ActorVfxObject : WorldObject
             DeadSince = DateTime.UtcNow;
             return;
         }
-        VfxData* ptr = _vfxService.CreateActorVFX(Path, target);
+        if (!target.IsValid() || (CasterObject != null && !CasterObject.IsValid()))
+        {
+            _state = State.Ended;
+            DeadSince = DateTime.UtcNow;
+            return;
+        }
+        VfxData* ptr = _vfxService.CreateActorVFX(Path, CasterObject ?? target, target);
         if (ptr != null)
         {
             _vfx = ptr;
@@ -394,6 +406,14 @@ public class ActorVfxObject : WorldObject
         _intensity = intensity;
         _intensitySet = true;
         ApplyInstanceParams();
+    }
+
+    public void ChangeCaster(IGameObject? caster, string? name)
+    {
+        if (caster != null && (!caster.IsValid() || caster.Address == 0)) return;
+        CasterObject = caster;
+        CasterName = caster == null ? null : name;
+        if (!_hidden) Reload();
     }
 
     public void Retarget(IGameObject newTarget, string newTargetName)

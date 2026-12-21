@@ -75,7 +75,7 @@ public class CompanionSelector(string id) : Selector<CompanionRowUnion>(id)
 
         var searchText = item.Match(
             companion => $"{GameDataProvider.Instance.GetCompanionName(companion.RowId)} {companion.Plural} {companion.RowId} {companion.Model.RowId}",
-            mount => $"{GameDataProvider.Instance.GetMountName(mount.RowId)} {mount.Plural} {mount.RowId} {mount.ModelChara.RowId}",
+            mount => $"{GameDataProvider.Instance.GetMountName(mount.RowId)} {mount.Singular} {mount.Plural} {mount.RowId} {mount.ModelChara.RowId}",
             ornament => $"{GameDataProvider.Instance.GetOrnamentName(ornament.RowId)} {ornament.Plural} {ornament.RowId} {ornament.Model}",
             none => "none"
         );

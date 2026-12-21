@@ -14,13 +14,15 @@ public class ConfigurationService : IDisposable
 
     public const string WorldOfEtheirysRepo = "https://raw.githubusercontent.com/etheirys/worldofetheirys/main/repo.json";
     public const string SeaOfStarsRepo = "https://raw.githubusercontent.com/ottermandias/seaofstars/main/repo.json";
-    public const string BrioRepo = "https://raw.githubusercontent.com/etheirys/brio/main/repo.json";
+    public const string BrioRepo = "https://raw.githubusercontent.com/lainelaina/brio-nailong/main/repo.json";
 
     public const string EmoteFavoritesFileName = "EmoteFavorites.json";
 
     public Configuration Configuration { get; private set; } = null!;
 
     public HashSet<string> EmoteFavorites => _emoteFavoritesFile.Favorites;
+
+    public HashSet<ushort> FavoriteMounts => _emoteFavoritesFile.FavoriteMounts ??= [];
 
     public bool HideStartAnimations
     {

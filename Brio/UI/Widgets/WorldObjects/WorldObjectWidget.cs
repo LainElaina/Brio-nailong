@@ -688,64 +688,22 @@ public class WorldObjectWidget(WorldObjectTransformCapability worldcap) : Widget
         return new Vector4(0.6f, 1f, 0.6f, 1f);
     }
 
-    private void DrawActorVfxTargetCombo(ActorVfxObject actorVfx)
+    private void DrawActorVfxTargetCombo(ActorVfxObject effect)
     {
-        List<ActorEntity> list = Capability.Entity.EntityManager.TryGetAllActors().ToList();
-        nint num = actorVfx.TargetObject?.Address ?? IntPtr.Zero;
-        int num2 = -1;
-        for (int i = 0; i < list.Count; i++)
+        var actors = Capability.Entity.EntityManager.TryGetAllActors()
+            .Where(actor => actor.GameObject is Dalamud.Game.ClientState.Objects.Types.ICharacter character && character.IsValid())
+            .ToList();
+        if (effect.Kind == ActorVfxObject.ActorVfxKind.Target)
         {
-            IGameObject gameObject = list[i].GameObject;
-            if (gameObject != null && gameObject.Address == num)
-            {
-                num2 = i;
-                break;
-            }
+            var source = actors.FirstOrDefault(a => ReferenceEquals(a.GameObject, effect.CasterObject));
+            if (VfxActorPicker.Draw("施放者", "跟随目标（自身）", actors, source, out var caster,
+                source == null ? effect.CasterName : null))
+                effect.ChangeCaster(caster?.GameObject, caster?.FriendlyName);
         }
-        string text = ((num2 >= 0) ? list[num2].FriendlyName : actorVfx.TargetName);
-        if (string.IsNullOrEmpty(text))
-        {
-            text = "（无目标）";
-        }
-        ImGui.AlignTextToFramePadding();
-        ImGui.TextUnformatted("目标实体：");
-        ImGui.SetNextItemWidth(-1f);
-        ImRaii.ComboDisposable comboDisposable = ImRaii.Combo("###actorvfx_target_combo", text);
-        try
-        {
-            if (comboDisposable.Success)
-            {
-                for (int j = 0; j < list.Count; j++)
-                {
-                    string text2 = list[j].FriendlyName;
-                    if (string.IsNullOrEmpty(text2))
-                    {
-                        text2 = $"实体 {j}";
-                    }
-                    ImU8String label = new ImU8String(15, 2);
-                    label.AppendFormatted(text2);
-                    label.AppendLiteral("##actor_target_");
-                    label.AppendFormatted(j);
-                    if (ImGui.Selectable(label, j == num2) && j != num2)
-                    {
-                        IGameObject gameObject2 = list[j].GameObject;
-                        if (gameObject2 != null && gameObject2.Address != IntPtr.Zero)
-                        {
-                            actorVfx.Retarget(gameObject2, text2);
-                        }
-                    }
-                }
-                if (list.Count == 0)
-                {
-                    ImGui.TextDisabled("实体列表中没有演员实体。");
-                }
-            }
-        }
-        finally
-        {
-            comboDisposable.Dispose();
-        }
-        ImBrio.AttachToolTip("将特效改挂到实体列表中的任意演员实体上（会自动重新生成）。");
+        var current = actors.FirstOrDefault(a => a.GameObject.Address == effect.TargetObject?.Address);
+        if (VfxActorPicker.Draw("目标", null, actors, current, out var target,
+            current == null ? effect.TargetName : null) && target != null)
+            effect.Retarget(target.GameObject, target.FriendlyName);
     }
 
     private static void DrawFurnitureControls(FurnitureObject furniture)

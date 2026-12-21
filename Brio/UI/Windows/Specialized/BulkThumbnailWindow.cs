@@ -24,7 +24,7 @@ public class BulkThumbnailWindow : Window, IDisposable
     private string _txtFilePath = string.Empty;
 
     public BulkThumbnailWindow(EntityManager entityManager)
-        : base("Brio Plus - 世界物体批量生成")
+        : base("Brio 奶龙版 - 世界物体批量生成")
     {
         Namespace = "brio_bulk_thumbnail_namespace";
         _entityManager = entityManager;

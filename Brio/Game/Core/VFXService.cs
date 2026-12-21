@@ -356,7 +356,8 @@ public class VFXService : MediatorSubscriberBase
 
     public unsafe VfxData* CreateActorVFX(string vfxName, IGameObject actor, IGameObject? target = null)
     {
-        if (!_gPoseService.IsGPosing || actor.Address == 0) return null;
+        if (!_gPoseService.IsGPosing || !actor.IsValid() || actor.Address == 0 ||
+            (target != null && (!target.IsValid() || target.Address == 0))) return null;
         return CreateActorVFX(vfxName, actor.Native(), (target ?? actor).Native());
     }
 
@@ -367,7 +368,8 @@ public class VFXService : MediatorSubscriberBase
             return null;
 
         if (target == null) target = actor;
-        if (!ActorVfxTargetGuard.CheckTargetReadOnly(target, vfxName)) return null;
+        if (!ActorVfxTargetGuard.CheckTargetReadOnly(target, vfxName) ||
+            (actor != target && !ActorVfxTargetGuard.CheckTargetReadOnly(actor, vfxName))) return null;
         var result = _actorVfxCreate(vfxName, (nint)actor, (nint)target, -1f, '\0', 0, '\0');
         if (result == null) Brio.Log.Warning($"无法生成角色特效：{vfxName}");
         return result;

@@ -13,6 +13,7 @@ namespace Brio.Services.Models;
 [MessagePackObject(keyAsPropertyName: true)]
 public class WorldObjectDTO
 {
+    public string? ActorVfxCasterName { get; set; }
     public string? ActorVfxTargetName { get; set; }
 
     public unsafe static WorldObjectDTO ToDTO(WorldObjectEntity entity, Vector3 anchor)
@@ -40,6 +41,7 @@ public class WorldObjectDTO
         {
             dto.Color = actorVfx.Color;
             dto.ActorVfxTargetName = actorVfx.TargetName;
+            dto.ActorVfxCasterName = actorVfx.CasterName;
         }
 
         if(gameObject is FurnitureObject fur)

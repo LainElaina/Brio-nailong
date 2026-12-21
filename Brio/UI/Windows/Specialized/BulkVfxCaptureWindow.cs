@@ -28,7 +28,7 @@ public class BulkVfxCaptureWindow : Window, IDisposable
     private static readonly string[] SpawnModeLabels = ["静态优先（未拍到时尝试角色特效）", "角色特效", "状态特效", "目标特效"];
 
     public BulkVfxCaptureWindow(EntityManager entityManager)
-        : base("Brio Plus - VFX 批量拍摄")
+        : base("Brio 奶龙版 - VFX 批量拍摄")
     {
         Namespace = "brio_bulk_vfx_capture_namespace";
         _entityManager = entityManager;

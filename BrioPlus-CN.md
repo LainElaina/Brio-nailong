@@ -1,6 +1,6 @@
 # Brio Plus 国服版
 
-基于 [Etheirys/Brio](https://github.com/Etheirys/Brio) 的 6e2f561，合入 [MeowZWR/Brio 国服版](https://github.com/MeowZWR/Brio/tree/0.8.0.13-cn) 的 12d1080。主仓库保留官方 Brio.API 子模块和工作流。0.8.2.0 的特效和缩略图逻辑基于用户提供的 BrioVfx-IconFix-1111-1207.7z 中的程序集反编译、整理和适配。原包未附原始工程，移植后的行为需要游戏内对照验证。
+基于 [Etheirys/Brio](https://github.com/Etheirys/Brio) 的 6e2f561，合入 [MeowZWR/Brio 国服版](https://github.com/MeowZWR/Brio/tree/0.8.0.13-cn) 的 12d1080。主仓库保留官方 Brio.API 子模块和工作流。VFX 功能的原开发者是 **Crescent**。[README 中的批量拍摄流程与环境设置建议](README.md#first)也由 Crescent 提供。0.8.2.0 的特效和缩略图逻辑基于用户提供的 BrioVfx-IconFix-1111-1207.7z 中的程序集反编译、整理和适配。原包未附原始工程，移植后的行为需要游戏内对照验证。
 
 ## 加载与回退
 

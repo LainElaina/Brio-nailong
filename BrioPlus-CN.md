@@ -26,7 +26,7 @@
 .\build-cn.ps1
 ~~~
 
-输出在仓库同级的 release 文件夹。基础版保存在 brio-plus-cn-base 分支。VFX 版构建时会下载并校验 libwebp 1.4.0 的 x64 工具，随包附 COPYING、PATENTS。可选的 MP4 功能使用本机 FFmpeg，可通过 PATH 或拍摄窗口指定。无须手动复制旧插件 DLL。
+输出在仓库同级的 release 文件夹。基础版对应提交 6eae8e20。VFX 版构建时会下载并校验 libwebp 1.4.0 的 x64 工具，随包附 COPYING、PATENTS。可选的 MP4 功能使用本机 FFmpeg，请将 ffmpeg.exe 所在目录加入 PATH 后重启启动器和游戏。无须手动复制旧插件 DLL。
 
 ## 离线验证
 

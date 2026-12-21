@@ -1,98 +1,262 @@
-# BRIO - A FFXIV plugin to enhance the GPosing experience. 
-[![Build status](https://github.com/Etheirys/Brio/actions/workflows/build.yml/badge.svg)](https://github.com/Etheirys/Brio/actions/workflows/build.yml) ![GitHub Downloads (all assets, all releases)](https://img.shields.io/github/downloads/Etheirys/Brio/total?style=flat) [![Latest Release](https://img.shields.io/github/v/release/Etheirys/Brio)](https://github.com/Etheirys/Brio/releases/latest) ![GitHub License](https://img.shields.io/github/license/Etheirys/Brio?style=flat) ![Bluesky followers](https://img.shields.io/bluesky/followers/minmoose.bsky.social?style=flat&label=bluesky%20followers) ![Discord](https://img.shields.io/discord/1198316676865867776?label=discord) 
+# Brio Plus 国服版
 
-> Brio is currently in BETA, as such, there may be bugs. If you find any, please report them!
+**在集体动作里给角色挂特效，把难认的游戏资源路径拍成能翻看、能反查的预览图。**
 
-## Features
-* Full Actor Posing
-  * While animating
-  * Adjust actor positions without them resetting
-  * Overlay and graphical posing modes
-  * Inverse Kinematics (IK) posing
-  * Full-pose Mirroring/Fliping
-  * Import and export poses to a `.pose`
-* Actor Management - Creation and Deletion of up to 239 GPose Actors
-  * Add/Remove/Blend any animation on a GPose actor (and adjust their speed!)
-  * Spawn and attach Companions to actors (minions, mounts, and ornaments)
-  * Edit Actor Appearances
-  * Swap gear, weapons, and dyes
-  * Change the Penumbra collection, Glamourer design & C+ Profile, applied to GPose actors
-  * Full character customization (race, tribe, gender, and appearance sliders)
-  * Advanced appearance and model shader/color options
-  * Add/Remove Status Effects on GPose actors
-* Vivacity - Brio's full Keyframe timeline, animate anything! Actors, world objects, cameras, and lights!
-  * Keyframe positions, rotations, bones and even full poses, the camera, lights even the colors of them!
-  * Play XAT's .xcp camera files
-  * Has Bezier interpolation or step interpolation keyframes
-* World Object spawning! From weapons, to furniture, or that rock over there. If you can see it, you can spawn it!
-  * Spawn props, housing furniture, background world objects, and VFX
-  * Browse it all in a searchable, categorized Object Catalog
-* Creation of fully customizable lights!
-* Create virtual cameras and move them freely beyond GPose's normal limits
-  * Includes Free Cameras!
-* Creation & Loading of MCDFs that can be loaded onto GPose actors
-* Save/Load the entire GPose scenes (actors, world objects, lights, cameras, and environment)
-* Browse your character and pose collection with a searchable, tag-based Library!
-* Overlay reference images while posing
-* Control Time/Weather in both the Overworld and GPose
-* Change the active festivals, apply up to 8 at once! (ie, Moonfire Faire for fireworks)
+Brio Plus 是面向《最终幻想 XIV》国服的 [Brio](https://github.com/Etheirys/Brio) 非官方分支。保留角色摆姿、外观、动作时间轴、灯光、相机和场景管理，整合国服适配、中文界面和图标修复。本版重点增加了**角色绑定特效、VFX 批量拍摄、世界物体缩略图**。
 
-## Installation
-### You can install Brio in one of two ways, 
+**0.8.2.0** · Windows x64 · 国服卫月 Dalamud API 15 · 主命令 `/brio`
 
-#### 📦 With the [Sea of Stars](https://github.com/Ottermandias/SeaOfStars) **(Recommended)** Custom Dalamud Repository.
-  - Type `/xlsettings` in the chat window, then go to the **Experimental** tab.
-  - Under the **Custom Plugin Repositories** section, add the following Dalamud repo:
-  ```
-  https://raw.githubusercontent.com/Ottermandias/SeaOfStars/main/repo.json
-  ```
-  - Click on the + button & ensure the ***Enabled*** box is checked on the repo.
-  - ***Click on the save button in the bottom right***
-  - Now open the **Dalamud Plugin Installer** by opening FFXIV's System Menu then pressing ***Dalamud Plugins***
-  - In the Search box type `Brio`, find & click on ***Brio*** and then click `Install` after Dalamud has finished installing **Brio**, make sure the *Brio* plugin is Enabled in the Plugin Installer.
-  - You now have **Brio** Installed, ***Brio will now open when you are in G-Pose***, you can also type `/brio` in chat to open the Brio Window.
+[安装与备份](#install) · [给角色挂特效](#bind) · [拍出第一张动图](#first) · [批量拍摄](#batch) · [物体缩略图](#thumb) · [排错与回退](#help) · [源码构建](#build)
 
-#### 🏗️ With the [World Of Etheirys ](https://github.com/Etheirys/WorldOfEtheirys) Custom Dalamud Repository.
-                      
-  - Type `/xlsettings` in the chat window, then go to the **Experimental** tab.
-  - Under the **Custom Plugin Repositories** section, add the following Dalamud repo:
-  ```
-  https://raw.githubusercontent.com/Etheirys/WorldOfEtheirys/main/repo.json
-  ```
-  - Click on the + button & ensure the ***Enabled*** box is checked on the repo.
-  - ***Click on the save button in the bottom right***
-  - Now open the **Dalamud Plugin Installer** by opening FFXIV's System Menu then pressing ***Dalamud Plugins***
-  - In the Search box type `Brio`, find & click on ***Brio*** and then click `Install` after Dalamud has finished installing **Brio**, make sure the *Brio* plugin is Enabled in the Plugin Installer.
-  - You now have **Brio** Installed, ***Brio will now open when you are in G-Pose***, you can also type `/brio` in chat to open the Brio Window.
+## 新功能解决什么问题
 
-## Support
-Brio is still early in development so issues are to be expected.
+假设你想拍一张角色站在火光里的照片。手上有几十条名字相似的 `.avfx`，光看文件名，很难知道哪一条是持续燃烧的火、哪一条只闪一下、哪一条需要挂在角色身上才能看见。
 
-If you encounter an issue, please either, visit us on the BRIO discord [World of Etheirys Discord](https://discord.gg/GCb4srgEaH ), [Aetherworks Discord](https://discord.gg/KvGJCCnG8t) or open an [issue](https://github.com/Etheirys/Brio/issues)!
+用 Brio Plus，可以先让游戏逐条播放这些特效，拍成一组动图。挑出合适的一张后，用文件名查回游戏路径，回到物体目录生成它。下次布景时，直接翻上次拍好的预览就能选素材。
 
-## Authors 
-**[Minmoose](https://github.com/Minmoose) - Maintainer & Developer.**
+| 你想做什么 | 从哪里开始 | 得到什么 |
+| --- | --- | --- |
+| 给人物加光效，切换到另一名演员试效果 | **＋ → 打开物体目录** | 场景中可隐藏、重播、换绑的特效实体 |
+| 看清一组特效怎样出现、变化、消失 | **特效拍摄** | 动画 WebP 或 MP4，以及路径与文件名对照表 |
+| 从大量模型中挑背景、道具或建筑部件 | **物体缩略图** | PNG 静态预览和路径对照表 |
 
-**[Asgard](https://github.com/AsgardXIV) - Original Maintainer & Developer.**
+**只拍一张角色照时，直接打开物体目录即可。** 批量工具适合做自己的选材图库。它们会占用游戏相机、生成临时对象并抓取画面，输出到你指定的本地文件夹。拍好的文件需要自行浏览，当前版本不会把整个文件夹自动导入 Brio 目录。
 
-**Thank You, to all of our [Contributors](https://github.com/Etheirys/Brio/graphs/contributors)!**
+> 下文配图由 0.8.2.0 的插件界面离线绘制，使用示例路径。游戏内字体、窗口高度和可用目标会随环境变化。
 
-## Acknowledgements
-Brio wouldn't be possible without the tireless work of many devs across many projects.
+<a id="install"></a>
+## 安装与备份
 
-A special thanks goes to:
-* [Anamnesis](https://github.com/imchillin/Anamnesis)
-* [Dynamis](https://github.com/Exter-N/Dynamis)
-* [darkarchon](https://github.com/rootdarkarchon)
-* [Ktisis](https://github.com/ktisis-tools/Ktisis)
-* [Dalamud](https://github.com/goatcorp/Dalamud/)
-* [Penumbra](https://github.com/xivdev/Penumbra)
-* [Glamourer](https://github.com/Ottermandias/Glamourer)
-* [FFXIVClientStructs](https://github.com/aers/FFXIVClientStructs)
-* [VFXEditor](https://github.com/0ceal0t/Dalamud-VFXEditor)
-* [Cammy](https://github.com/UnknownX7/Cammy)
+### 先准备好插件包
 
-Find out more [here](https://github.com/Etheirys/Brio/blob/main/Acknowledgements.md).
+拿到 `BrioPlus-CN-0.8.2.0.zip` 后，完整解压到单独的固定目录，例如 `D:\FF14 Plugins\BrioPlus\`。如果手里只有源码，请按[源码构建](#build)生成这个 ZIP。GitHub 的 **Code → Download ZIP** 是源码包。根目录的 `repo.json` 沿用上游 Brio，**请勿用它安装 Plus**。
 
-## License
-Brio is licensed under the [GPL 3.0 license](https://github.com/Etheirys/Brio/blob/main/LICENSE).
+解压后检查以下文件是否处在同一层级，其余依赖也要保留。
+
+```text
+BrioPlus/
+├── Brio.dll                 ← 在卫月中选择它
+├── Brio.json
+├── Brio.API.dll
+├── Brio.deps.json
+├── runtimes/
+├── tools/libwebp/img2webp.exe
+└── 其他依赖文件
+```
+
+### 从原版切换到 Plus
+
+1. **先备份。** 退出游戏，把 `%APPDATA%\XIVLauncherCN\pluginConfigs\` 下已有的 `Brio.json` 和 `Brio\` 文件夹复制到安全位置。重要场景也另存一份。首次安装可以跳过不存在的文件。
+2. **停用原版。** 进入游戏，打开卫月插件管理器，关闭已安装的 Brio。检查开发插件列表，停用其他 Brio 版本。原版可以继续保留在磁盘上。
+3. **添加开发插件。** 输入 `/xlsettings`，找到开发插件加载路径，添加解压目录里的 `Brio.dll`，启用这条路径并保存。若看不到开发插件设置，先打开卫月的开发者模式。
+4. **启用并核对。** 在插件管理器的开发插件列表启用 **Brio Plus**。按需开启随游戏启动。输入 `/brio`，进入集体动作（GPose），确认主窗口里能看到 **特效拍摄** 和 **物体缩略图**。
+
+> **一次只启用一版。** Plus 沿用内部标识 `Brio`、配置目录、IPC 标识和 `/brio` 命令。请勿覆盖原版安装目录，也不要让两个版本同时读写配置。
+
+<a id="bind"></a>
+## 给角色挂特效
+
+场景里的火堆可以留在原地，角色身上的光环则需要绑定演员。两者使用的资源都可能以 `.avfx` 结尾，生成方式却不同。
+
+1. 进入集体动作，在 Brio 实体列表里选中要出镜的演员。多人场景尽量给演员起不同的名字。
+2. 点主窗口的 **＋ → 打开物体目录**。有现成路径就选 **按路径生成**，想找素材就选 **特效**。
+3. 先用 **自动识别**。需要指定绑定方式时，按下表选择，并核对界面上的 **特效绑定目标**。没有选中有效演员时，目标可能回到本地角色。
+4. 在 **按路径生成** 中粘贴游戏内路径，点击 **生成物体**。在实体列表选中新生成的特效，试着隐藏、显示或重新生成。
+
+![物体目录中展开的自动识别、角色特效、状态特效和目标特效菜单](docs/images/20-catalog-modes.png)
+
+| 目录模式 | 什么时候用 |
+| --- | --- |
+| 自动识别 | 不清楚资源类型时先试。普通场景特效按世界物体生成，识别到需要绑定的资源时可转入绑定流程。 |
+| 角色特效 | 想把效果挂到选中演员身上，或资源直接放到场景里看不见时。 |
+| 状态特效 | 资源来自角色身上的状态视觉效果时。这里仅展示特效，不会给角色施加实际战斗状态。 |
+| 目标特效 | 想在受击者或指定目标身上显示效果时。先确认选中的是接收效果的演员。 |
+
+**抓住一闪而过的瞬间。** 勾选 **循环**，效果播完后会在同一目标上重新生成。想从头再看一次就点 **重新生成**。可以通过 **目标实体** 把效果改挂到另一名演员。速度、强度和颜色要等插件找到可控制的特效实例后才能调整。
+
+**保存多人场景。** 绑定关系会记录目标名称。重新打开场景时，如果目标缺失或同名，插件会跳过该绑定并记入日志。遇到这种情况，先检查演员名称，再重新绑定。
+
+<a id="first"></a>
+## 拍出第一张动图
+
+先保存场景副本，记下原来的分辨率、日光、雾和天空设置。全部拍完后，恢复自己手动改过的设置和人物可见性。
+
+### 先搭好拍摄环境
+
+> **原 VFX 功能开发者推荐的批拍流程**
+>
+> 高空取景 → 关日光和雾 → 天空贴图设为 0 → 窗口化 1024 × 1024 → 校正取景 → 隐藏人物 → 采集参考帧 → 开始批拍
+
+这套准备适合拍一批背景统一、方便横向比较的特效预览。只想在自己的场景里试一个特效，按上面的[角色绑定教程](#bind)操作就够了。Hyperborea 和环境调整需要自己准备，Brio Plus 不会自动替你完成。
+
+1. **找一块空背景。** 按原作者的习惯，先用 **Hyperborea** 找到一个高度足够高的位置（原作者称为“Z 轴比较高的地方”）。实际以画面为准，转动镜头检查四周和下方，尽量避开地面、建筑和其他人物。不同工具的坐标标注可能不同。
+2. **清掉环境光和雾。** 屏蔽太阳光，关闭雾气。条件允许时，把 **天空贴图设为 0**。从几个拍摄角度看过去，背景应尽量暗、干净而且稳定。云、移动的阴影和飘动的雾都会影响画面比较。
+3. **把游戏切换为窗口模式，游戏画面设成 1024 × 1024。** 这是采集时的正方形画面尺寸。Brio 的 **输出边长** 控制保存文件的大小，初次试拍可以仍用 512。采集参考帧后保持窗口大小不变。
+4. **按角色的种族和实际模型校正位置。** 先让角色可见，检查想拍的部位是否在画面中央。模型高度、体型和效果附着点各不相同，换模型后要重新检查。可在 **取景与构图** 里从零开始小幅试调 **中心偏移**，一次改一个方向。若拍的是绑定角色的效果，还要调整角色位置和镜头角度。原作者没有提供各族通用的修正数值，建议记录自己试出的参数。
+5. **隐藏人物，再拍空场参考帧。** 确认人物、同伴、其他特效和无关界面都已离开画面。勾选 **生成时隐藏 Brio 界面** 只会处理插件窗口，人物仍要自己隐藏。保持这套环境不变，按下一节采集。
+
+**怎样判断准备好了？** 先看无人物参考图，画面里应该没有人影、地平线或明显的雾层。再拍一条确认能看见的特效。空场很暗是预期结果，但加了特效后仍整张全黑，就要检查抓帧和生成模式。只看一张黑色参考图无法判断抓帧是否正常。
+
+### 用一条路径试拍
+
+第一次建议只拍一条。以下示例来自仓库内的[特效时长表](Brio/Resources/Embedded/Data/avfx_durations.csv)，具体可用性取决于客户端版本。
+
+```text
+bgcommon/world/vfx_world/vfx/eff/w0fire0003ey.avfx
+```
+
+1. 在集体动作里确认上述空场已经准备好。第一次测试请使用单独的场景副本。
+2. 打开 **特效拍摄 → 输入输出**，把上面的路径粘贴到 **手动输入路径**，点 **添加**。确认清单变为 1 条。
+3. 在 **输出文件夹** 选择一个新的空目录。首次试拍把 **输出文件名** 下的文本框留空，保留 **最短唯一**、512 像素和 **静态优先**。
+4. 在没有待拍特效、人物不入镜的情况下点 **采集参考帧**，等界面提示已就绪。第一次可保留默认的录制和 WebP 编码设置。
+5. 滚动到窗口底部点 **开始生成**，等任务和编码结束。打开输出目录，用支持动画 WebP 的浏览器查看结果。
+
+如果这条资源成功出片，且本批没有重名，默认会得到 `w0fire0003ey.webp`。打开 `vfx_names.txt` 搜索 `w0fire0003ey`，复制同一行左侧的路径，就能在 **目录 → 按路径生成** 中把它放回场景。
+
+<details>
+<summary>查看输入输出页，包括清单、生成模式、参考帧和开始按钮</summary>
+
+![VFX 批量拍摄输入输出页，示例中已加入四条路径](docs/images/01-vfx-input.png)
+
+</details>
+
+### 为什么要先拍参考帧
+
+参考帧是**同一画面还没有待拍特效时的样子**。拍摄时，插件把新画面与它比较，判断哪里出现了变化。若背景在动、人物换了姿势或镜头角度变了，差异可能来自背景或演员本身。
+
+| 拍摄内容 | 采集方法 | 用途 |
+| --- | --- | --- |
+| 地面、建筑、烟雾等静态场景特效 | 人物退出画面，点 **采集参考帧** | 给各个视角保留空背景。缺少这组参考帧时会跳过静态可见性判定。 |
+| 绑定演员的特效 | 保持角色可见，摆好姿势和角度，点 **采集参考帧（有人物）** | 记录当前相机角度和六档距离下的人物画面，帮助区分角色轮廓和特效本身。 |
+
+**按原作者的空场流程，隐藏人物并采集完无人物参考帧后，就可以直接开始批拍。** 如果要拍角色身上的特效，再单独显示目标角色并采集有人物参考帧。切换场景、天气、角色外观或取景后，建议重拍对应的参考帧。**静态优先** 拍不到时可以回退到角色特效，混合清单建议两组都采集。
+
+<a id="batch"></a>
+## 把一批特效做成可检索的图库
+
+这项功能最适合**整理特效路径表的人、经常给不同场景选材的摄影玩家，以及需要给资源索引配预览的工具作者**。如果你已经知道要用哪条路径，直接生成会快得多。
+
+### 先试两条，再扩大清单
+
+把下面的内容保存为 UTF-8 文本文件，例如 `effects.txt`。每行一条游戏内部路径。清单支持以 `#` 开头的注释，同一路径重复出现时只添加一次。
+
+```text
+# 先用两条环境特效检验取景
+bgcommon/world/vfx_world/vfx/eff/w0fire0003ey.avfx
+bgcommon/world/vfx_world/vfx/eff/w0smok001a_y.avfx
+```
+
+1. 打开 **特效拍摄 → 输入输出**，清空上次试拍清单，在 **从文件导入清单** 旁点 **浏览 → 导入**。确认是 2 条。也可以用 **从游戏目录导入全部特效路径** 填充清单，导入本身不会开始拍摄。
+2. 选择输出目录。环境特效可先用 **静态优先**。已知需要角色的资源建议单独分批，明确选 **角色特效**、**状态特效** 或 **目标特效**，检查绑定目标和对应的参考帧。
+3. 参考帧已经就绪且场景没变，就点 **开始生成**。拍摄期间让插件控制镜头，别切场景、拖动窗口或同时运行物体缩略图任务。需要中止时点 **取消**，等相机和界面恢复后再继续编辑。
+4. 打开两个结果，检查特效是否完整、居中、有动画，再决定是否扩大任务。首批建议选十几条有代表性的路径，估算耗时和空间后再跑全量。
+
+**分批时避免同名覆盖。** 两个目录下都可能有 `0000` 或 `vw0002`。在 **输出文件名** 下方的文本框里可指定一份包含所有批次路径的 `.txt`，让每批用同一份清单判断重名。这里填的是命名基准清单路径。建议每批单独建文件夹，保留该批的对照表和诊断记录。
+
+### 七个页签该怎么用
+
+| 页签 | 什么时候需要改 |
+| --- | --- |
+| 输入输出 | 添加路径、指定输出目录、选择生成方式、采集参考帧。首次使用先完成这一页。 |
+| 取景与构图 | 效果偏离中心、太小或边缘被裁时，先检查镜头和中心偏移，再调占比。放大过多可能截断扩散到外围的粒子。 |
+| 录制 | 预览结束得太早时，检查目标帧率、最长录制时间、单条帧数上限和时长表。冻结时间轴采样属于实验功能。 |
+| 变体搜索 | 正面看不清的薄片状效果可以多试几个角度。增加角度、缩放或相机位置会增加每条路径的试拍次数。 |
+| 编码 | 默认输出动画 WebP，适合逐张浏览。需要视频时勾选 **输出 MP4**，确保启动游戏前 `ffmpeg.exe` 已加入系统或用户 `PATH`。 |
+| 距离扫描 | 需要整理大量资源的取景距离时，单独扫描并输出 CSV。扫描期间不录制、不编码，常规拍摄可跳过。 |
+| 高级 | 排查抓帧、背景变化和过淡特效。先检查参考帧和画面来源，再改可见性阈值。 |
+
+<details>
+<summary>查看录制上限和变体搜索范围</summary>
+
+![录制页中展开的特效寿命与帧数上限设置](docs/images/14-vfx-limits.png)
+
+![变体搜索页显示一次试拍的角度、缩放和位置数量](docs/images/15-vfx-range.png)
+
+</details>
+
+### 从结果反查和补拍
+
+| 输出文件 | 怎么用 |
+| --- | --- |
+| `*.webp` 或 `*.mp4` | 播放成片、比较不同特效。分享前先确认画面没有聊天、角色名或其他窗口内容。 |
+| `vfx_names.txt` | 左侧是游戏路径，右侧是无扩展名的文件名。按文件名搜索，再把左侧路径复制到物体目录。 |
+| `vfx_metrics.csv`、`vfx_debug_log.txt` | 查看每条路径的拍摄记录和详细过程，排查取景、评分和编码异常。 |
+| `vfx_invisible.txt`、`vfx_early_ended.txt` | 分别查看各角度都没拍到内容、准备阶段就结束的资源。换生成模式或调整录制参数后小批补拍。 |
+| `vfx_encoder_failed.txt`、`vfx_errors.txt` | 分别检查编码失败和其他生成异常。WebP 编码失败时可查找同名目录里的 PNG 帧序列。 |
+
+诊断文件按任务情况生成。需要补拍时，把失败路径另存为新的清单，修正参数后再导入即可。
+
+<a id="thumb"></a>
+## 世界物体缩略图
+
+例如你有一份建筑部件清单，里面很多文件都叫 `0000.mdl`。用这个工具可以先把模型按不同角度拍成 PNG，按图找出需要的部件，再复制完整路径回场景布置。
+
+1. 进入集体动作，在主窗口点 **物体缩略图**。手动添加一条 `.mdl` 模型路径或 `.sgb` 场景物体路径，也可按上面的清单格式批量导入。例如 `bg/ex1/01_roc_r2/dun/r2d1/bgplate/0000.mdl`。
+2. 选择独立的空输出文件夹。在 **取景与构图** 里设置画面占比、中心偏移和候选角度。第一次可先用默认值。
+3. 切到 **可见性判定**，在待拍模型尚未出现时采集参考帧。它用来判断画面和空背景有多相似。没有参考帧时会跳过相似度检查。
+4. 在 **生成选项** 里按需锁定环境、隐藏 Brio 界面，点 **开始生成**。完成后浏览 PNG，查 `thumbnail_names.txt` 找回原始路径。
+
+如果预览只有空背景，查看 `thumbnail_all_invisible.txt`、`thumbnail_empty_bbox.txt` 和 `thumbnail_errors.txt`。即使可见性判定没通过，也可能保存一张备用图。可勾选 **不可见时把所有角度截图保存到子文件夹**，检查是不是镜头方向不合适。
+
+![世界物体批量生成窗口的可见性判定页](docs/images/10-world-visibility.png)
+
+<a id="help"></a>
+## 排错与回退
+
+| 现象 | 优先检查 |
+| --- | --- |
+| 主窗口没有新增按钮 | 确认加载的是 **Brio Plus 0.8.2.0**。原版和 0.8.1.0 基础版没有这两个批量工具。 |
+| 按钮灰色或找不到开始按钮 | 进入集体动作，确认另一项拍摄任务已经停止，清单有有效路径且输出目录已填。长页面需要滚动到底部。 |
+| 导入后清单是空的 | 检查扩展名和路径格式。应填游戏内部路径，盘符开头的 Windows 路径、带引号的行和包含 `..` 的路径会被过滤。 |
+| 人物也被拍进了空场参考图 | 手动隐藏人物后重新采集。若确实要拍绑定特效，改用 **采集参考帧（有人物）** 做对照。 |
+| 预览全黑或只有背景 | 先在物体目录确认资源能显示，再检查生成模式、绑定目标和参考帧。**高级 → 只截游戏画面** 属于实验功能，可能导致游戏无响应。优先保持默认关闭，保存场景后再考虑用 **测试一帧** 排查。 |
+| 显示只能使用静态特效 | 当前客户端的绑定特效接口不可用。先使用静态资源，游戏更新后需重新验证兼容性。 |
+| 只有 PNG 帧或找不到 FFmpeg | 检查解压目录里的 `tools/libwebp/img2webp.exe`。MP4 另需 FFmpeg，修改 `PATH` 后要重新启动启动器和游戏。 |
+
+**更新或回退**　先取消拍摄，退出集体动作，保存场景副本并停用 Plus。退出游戏后再更换完整插件目录。回到原版时移除 Plus 开发路径，重新启用原版。旧版可能无法识别新绑定类型，建议打开切换前的场景副本。若需恢复设置，在游戏关闭时还原备份的 `Brio.json` 和 `Brio\`。
+
+反馈问题请到[本仓库 Issues](https://github.com/LainElaina/Brio-plus/issues)，附上游戏版本、卫月版本、插件版本、生成模式、一条可复现的资源路径和最短操作步骤。分享截图或日志前请遮盖角色名、本地用户名等个人信息。
+
+<a id="build"></a>
+## 从源码构建
+
+准备 Windows x64、PowerShell 7、Git、.NET 10 SDK 和国服卫月 API 15 开发文件。先运行国服启动器完成卫月更新，检查 `%APPDATA%\XIVLauncherCN\addon\Hooks\dev\Dalamud.dll` 是否存在。
+
+```powershell
+git clone --recurse-submodules https://github.com/LainElaina/Brio-plus.git
+Set-Location Brio-plus
+.\build-cn.ps1
+```
+
+- 已经克隆但缺少 `Libs/Brio API` 时，先运行 `git submodule update --init --recursive`。
+- 自定义卫月位置可用 `.\build-cn.ps1 -DalamudHome 'D:\Dalamud\dev'`。传入直接包含 `Dalamud.dll` 的目录。
+- 构建脚本会校验卫月版本、还原锁定的依赖、下载并校验 libwebp 工具。默认成品位于仓库的**上一级目录** `..\release\BrioPlus-CN-0.8.2.0.zip`。解压后回到[安装步骤](#install)。
+- 开发依赖和插件包是两套文件。构建时使用本机卫月，分发包无需附带卫月本体。FFmpeg 为可选外部工具。
+
+### 离线自检
+
+在仓库根目录运行以下命令。它会解压刚构建的包，检查清单、依赖、汉化、图标、场景类型、路径命名、画面差异和动画 WebP。找到 FFmpeg 时还会测试 MP4。临时目录里会保留测试样片。
+
+```powershell
+$localSdk = "$env:LOCALAPPDATA\Microsoft\dotnet"
+if (Test-Path "$localSdk\sdk\10.*") {
+    $env:DOTNET_ROOT = $localSdk
+    $env:PATH = "$localSdk;$env:PATH"
+}
+$testDir = Join-Path $env:TEMP ("BrioPlus-" + [guid]::NewGuid())
+$checkArgs = @('..\release\BrioPlus-CN-0.8.2.0.zip', $testDir)
+$ffmpeg = Get-Command ffmpeg.exe -ErrorAction SilentlyContinue
+if ($ffmpeg) { $checkArgs += $ffmpeg.Source }
+dotnet run -c Release --project Tests/PackageCheck -- @checkArgs
+```
+
+自定义卫月目录的用户请在运行自检前设置 `$env:DALAMUD_HOME`。离线自检无法验证游戏内特效绑定、真实相机、抓帧和场景恢复。客户端更新后，请用一条静态特效、一条绑定特效和一个模型分别试拍，再测试取消任务和场景重载。
+
+## 来源与许可
+
+- [Etheirys/Brio](https://github.com/Etheirys/Brio/tree/6e2f56120c05f461dd62643a9ce635fef9429cbd) 是本项目的基础。感谢原维护者 [Minmoose](https://github.com/Minmoose)、[Asgard](https://github.com/AsgardXIV) 和[所有上游贡献者](https://github.com/Etheirys/Brio/graphs/contributors)。
+- 国服适配合入 [MeowZWR/Brio](https://github.com/MeowZWR/Brio/tree/12d1080d463f9adef39a0f42fa6b122f24a72184)，并补充中文界面、发型、面彩、状态等图标修复。
+- 特效与缩略图功能根据 `BrioVfx-IconFix-1111-1207.7z` 中的程序集反编译、整理和适配。感谢原 VFX 功能开发者提供拍摄环境与参考帧操作经验。移植后的效果仍需结合客户端版本验证。
+- Brio Plus 由 [LainElaina](https://github.com/LainElaina) 和 [KanameMadoka520](https://github.com/KanameMadoka520) 维护。更多信息见[国服移植说明](BrioPlus-CN.md)和[项目致谢](Acknowledgements.md)。
+
+项目沿用 [GPL-3.0](LICENSE)。随包分发的 libwebp 工具另见 [COPYING](ThirdParty/libwebp/COPYING) 和 [PATENTS](ThirdParty/libwebp/PATENTS)。

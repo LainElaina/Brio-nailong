@@ -5,7 +5,6 @@ using Brio.UI.Controls.Stateless;
 using Brio.UI.Widgets.Core;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
-using Dalamud.Interface.Textures.TextureWraps;
 using Dalamud.Interface.Utility.Raii;
 using System.Linq;
 using System.Numerics;
@@ -38,20 +37,11 @@ public class StatusEffectsWidget(StatusEffectCapability capability) : Widget<Sta
 
                     bool selected = status.RowId == _selectedStatus;
 
-                    IDalamudTextureWrap? tex = null;
-                    if(status.Icon != 0)
-                        tex = UIManager.Instance.TextureProvider.GetFromGameIcon(status.Icon).GetWrapOrEmpty();
-                    if(tex == null)
-                        tex = ResourceProvider.Instance.GetResourceImage("Images.StatusEffect.png");
-
-                    float ratio = tex.Size.X / tex.Size.Y;
                     float desiredHeight = ImGui.GetTextLineHeight() * 2f;
-                    Vector2 iconSize = new(desiredHeight * ratio, desiredHeight);
-
                     var position = ImGui.GetCursorPos();
                     bool wasSelected = ImGui.Selectable($"###status_effects_{status.RowId}", selected, ImGuiSelectableFlags.None, new Vector2(0, desiredHeight));
                     ImGui.SetCursorPos(position);
-                    ImGui.Image(tex.Handle, iconSize);
+                    ImBrio.DrawStatusIcon(status.Icon, desiredHeight);
                     ImGui.SameLine();
                     ImGui.Text($"{status.Name.ExtractText()}\n{status.RowId}");
 

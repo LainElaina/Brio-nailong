@@ -72,7 +72,7 @@ public class PosingTransformWindow : Window
         }
         else
         {
-            WindowName = $"变换 - {posing.Entity.FriendlyName}###brio_transform_window";
+            WindowName = $"变换 - {transformableEntity.FriendlyName}###brio_transform_window";
 
             DrawGizmo(null);
             ImGui.Separator();

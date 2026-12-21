@@ -71,7 +71,7 @@ public class CustomizeEditor()
 
         var resetTo = ImGui.GetCursorPos();
         bool customizeChanged = !currentAppearance.Customize.Equals(originalAppearance.Customize) || currentAppearance.ModelCharaId != originalAppearance.ModelCharaId;
-        if(ImBrio.FontIconButtonRight("reset_customize", FontAwesomeIcon.Undo, 1, "Reset Customize", customizeChanged))
+        if(ImBrio.FontIconButtonRight("reset_customize", FontAwesomeIcon.Undo, 1, "重置外观", customizeChanged))
         {
             currentAppearance.ModelCharaId = originalAppearance.ModelCharaId;
             currentAppearance.Customize = originalAppearance.Customize;
@@ -180,24 +180,33 @@ public class CustomizeEditor()
         return madeChange;
     }
 
+    private static string Label<T>(T value) where T : struct, Enum => value switch
+    {
+        Races race when GameDataProvider.Instance.GetExcelSheet<Lumina.Excel.Sheets.Race>().TryGetRow((uint)race, out var r) => r.Masculine.ExtractText(),
+        Tribes tribe when GameDataProvider.Instance.GetExcelSheet<Lumina.Excel.Sheets.Tribe>().TryGetRow((uint)tribe, out var t) => t.Masculine.ExtractText(),
+        Genders.Masculine => "男性", Genders.Feminine => "女性",
+        BodyTypes.Normal => "标准", BodyTypes.Old => "年长", BodyTypes.Young => "年幼",
+        _ => $"未知 ({value})"
+    };
+
     private bool DrawRaceSelector(ref ActorCustomize customize)
     {
         bool madeChange = false;
 
         float width = MaxItemWidth / 2f;
 
-        var racePreview = Enum.GetName(customize.Race) ?? "未知";
+        var racePreview = Label(customize.Race);
         ImGui.SetNextItemWidth(width);
         using(var raceDrop = ImRaii.Combo("###race_combo", racePreview))
         {
             if(raceDrop.Success)
             {
-                var races = Enum.GetNames<Races>();
-                foreach(var raceName in races)
+                var races = BrioCharaMakeType.GetValidRaces(customize.Gender);
+                if(races.Length == 0) races = Enum.GetValues<Races>();
+                foreach(var newRace in races)
                 {
-                    if(ImGui.Selectable(raceName, raceName == racePreview))
+                    if(ImGui.Selectable(Label(newRace), newRace == customize.Race))
                     {
-                        var newRace = Enum.Parse<Races>(raceName);
                         customize.Race = newRace;
                         madeChange |= true;
                     }
@@ -208,7 +217,7 @@ public class CustomizeEditor()
         ImGui.SameLine();
 
         var existingTribe = customize.Tribe;
-        var tribePreview = Enum.GetName(existingTribe) ?? "未知";
+        var tribePreview = Label(existingTribe);
         ImGui.SetNextItemWidth(width);
         using(var tribeDrop = ImRaii.Combo("###tribe_combo", tribePreview))
         {
@@ -217,7 +226,7 @@ public class CustomizeEditor()
                 var tribes = customize.Race.GetValidTribes();
                 foreach(var tribe in tribes)
                 {
-                    if(ImGui.Selectable(tribe.ToString(), tribe == existingTribe))
+                    if(ImGui.Selectable(Label(tribe), tribe == existingTribe))
                     {
                         customize.Tribe = tribe;
                         madeChange |= true;
@@ -227,7 +236,7 @@ public class CustomizeEditor()
         }
 
         var existingGender = customize.Gender;
-        var genderPreview = Enum.GetName(existingGender) ?? "未知";
+        var genderPreview = Label(existingGender);
         ImGui.SetNextItemWidth(width);
         using(var genderDrop = ImRaii.Combo("###gender_combo", genderPreview))
         {
@@ -236,7 +245,7 @@ public class CustomizeEditor()
                 var genders = customize.Race.GetAllowedGenders();
                 foreach(var gender in genders)
                 {
-                    if(ImGui.Selectable(gender.ToString(), gender == existingGender))
+                    if(ImGui.Selectable(Label(gender), gender == existingGender))
                     {
                         customize.Gender = gender;
                         madeChange |= true;
@@ -248,7 +257,7 @@ public class CustomizeEditor()
         ImGui.SameLine();
 
         var existingType = customize.BodyType;
-        var typePreview = Enum.GetName(existingType) ?? "未知";
+        var typePreview = Label(existingType);
         ImGui.SetNextItemWidth(width);
         using(var typeDrop = ImRaii.Combo("###type_combo", typePreview))
         {
@@ -257,7 +266,7 @@ public class CustomizeEditor()
                 var types = customize.Tribe.GetAllowedBodyTypes(existingGender);
                 foreach(var bodyType in types)
                 {
-                    if(ImGui.Selectable(bodyType.ToString(), bodyType == existingType))
+                    if(ImGui.Selectable(Label(bodyType), bodyType == existingType))
                     {
                         customize.BodyType = bodyType;
                         madeChange |= true;
@@ -280,16 +289,7 @@ public class CustomizeEditor()
 
         int currentHairIdx = customize.HairStyle;
 
-        uint currentIcon = 0;
-        try
-        {
-            var hairStyle = hairStyles.First(f => f.FeatureID == currentHairIdx);
-            currentIcon = hairStyle.Icon;
-        }
-        catch(Exception)
-        {
-
-        }
+        uint currentIcon = hairStyles.Where(f => f.FeatureID == currentHairIdx).Select(f => f.Icon).FirstOrDefault();
 
         int currentHairColorIdx = customize.HairColor;
         var currentHairColor = hairColors.Length > currentHairColorIdx ? hairColors[currentHairColorIdx] : 0;
@@ -299,7 +299,7 @@ public class CustomizeEditor()
 
         bool highlightEnabled = customize.HighlightsEnabled;
 
-        if(ImBrio.BorderedGameIcon(currentHairIdx.ToString(), currentIcon, "Images.UnknownIcon.png", size: IconSize))
+        if(ImBrio.BorderedGameIcon("current_hair", currentIcon, "Images.UnknownIcon.png", size: IconSize))
             ImGui.OpenPopup("hair_style_popup");
 
         Vector2 whenDone = ImGui.GetCursorPos();
@@ -442,21 +442,12 @@ public class CustomizeEditor()
 
         int currentFacepaintIdx = customize.RealFacepaint;
 
-        uint currentIcon = 0;
-        try
-        {
-            var facePaint = facePaints.First(f => f.FeatureID == currentFacepaintIdx);
-            currentIcon = facePaint.Icon;
-        }
-        catch(Exception)
-        {
-
-        }
+        uint currentIcon = facePaints.Where(f => f.FeatureID == currentFacepaintIdx).Select(f => f.Icon).FirstOrDefault();
 
         int currentColorIdx = customize.FacePaintColor;
         var currentHairColor = facePaintColors.Length > currentColorIdx ? facePaintColors[currentColorIdx] : 0;
 
-        if(ImBrio.BorderedGameIcon(currentFacepaintIdx.ToString(), currentIcon, "Images.Head.png", size: IconSize))
+        if(ImBrio.BorderedGameIcon("current_facepaint", currentIcon, "Images.Head.png", size: IconSize))
             ImGui.OpenPopup("face_paint_popup");
 
         Vector2 whenDone = ImGui.GetCursorPos();

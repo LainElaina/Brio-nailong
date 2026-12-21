@@ -1,6 +1,6 @@
-﻿using Brio.Resources;
+﻿using Brio.UI.Controls.Stateless;
+using Brio.Resources;
 using Dalamud.Bindings.ImGui;
-using Dalamud.Interface.Textures.TextureWraps;
 using Lumina.Excel.Sheets;
 using System;
 using System.Numerics;
@@ -45,16 +45,7 @@ public class StatusEffectSelector(string id) : Selector<StatusEffectSelectorHold
     {
         var item = sesh.Status;
 
-        IDalamudTextureWrap? tex = null;
-        if(item.Icon != 0)
-            tex = UIManager.Instance.TextureProvider.GetFromGameIcon(item.Icon).GetWrapOrEmpty();
-
-        tex ??= ResourceProvider.Instance.GetResourceImage("Images.StatusEffect.png");
-
-        float ratio = tex.Size.X / tex.Size.Y;
-        Vector2 iconSize = new(EntrySize * ratio, EntrySize);
-
-        ImGui.Image(tex.Handle, iconSize);
+        ImBrio.DrawStatusIcon(item.Icon, EntrySize);
         ImGui.SameLine();
         ImGui.Text($"{item.Name.ExtractText()}\n{item.RowId}\nVFX: {item.VFX.RowId} / Hit: {item.HitEffect.RowId}");
     }

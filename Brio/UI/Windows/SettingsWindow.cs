@@ -924,7 +924,7 @@ public class SettingsWindow : Window
         }
 
         bool swapRotationXandY = _configurationService.Configuration.Posing.SwapRotationXandY;
-        if(ImGui.Checkbox("Swap Rotation X and Y in Transform Editors", ref swapRotationXandY))
+        if(ImGui.Checkbox("在变换编辑器中交换 X 轴和 Y 轴旋转", ref swapRotationXandY))
         {
             _configurationService.Configuration.Posing.SwapRotationXandY = swapRotationXandY;
             _configurationService.ApplyChange();

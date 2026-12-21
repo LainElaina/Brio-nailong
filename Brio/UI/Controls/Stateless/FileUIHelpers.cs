@@ -256,7 +256,7 @@ public class FileUIHelpers
 
             bool isLegacyPreset = state.Selected is not null && !state.Selected.SupportsRelativePositions;
             using(ImRaii.Disabled(isLegacyPreset))
-                ImGui.Checkbox("Load relative positions", ref state.LoadRelativePositions);
+                ImGui.Checkbox("加载相对位置", ref state.LoadRelativePositions);
 
             if(isLegacyPreset)
                 ImBrio.AttachToolTip("This preset does not contain relative position data and will load at its saved world position.");

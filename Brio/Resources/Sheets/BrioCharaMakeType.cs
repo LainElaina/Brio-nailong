@@ -92,18 +92,26 @@ public unsafe struct BrioCharaMakeType(ExcelPage page, uint offset, uint row) : 
     static BrioCharaMakeType IExcelRow<BrioCharaMakeType>.Create(ExcelPage page, uint offset, uint row) =>
         new(page, offset, row);
 
+    public static Races[] GetValidRaces(Genders gender) =>
+        [.. GameDataProvider.Instance.GetExcelSheet<BrioCharaMakeType>(name: "CharaMakeType")
+            .Where(x => x.Gender == (sbyte)gender && x.Race.IsValid)
+            .Select(x => (Races)x.Race.RowId).Where(x => System.Enum.IsDefined(x)).Distinct().Order()];
+
     public static MenuCollection BuildMenus(ActorAppearance appearance)
     {
         var menus = new List<Menu>();
 
-        var charaMakeTypes = GameDataProvider.Instance.GetExcelSheet<BrioCharaMakeType>(name: "CharaMakeType").
-            First(x => x.Gender == (sbyte)appearance.Customize.Gender && x.Race.RowId == (uint)appearance.Customize.Race);
+        var row = GameDataProvider.Instance.GetExcelSheet<BrioCharaMakeType>(name: "CharaMakeType")
+            .Where(x => x.Gender == (sbyte)appearance.Customize.Gender && x.Race.RowId == (uint)appearance.Customize.Race)
+            .Select(x => (BrioCharaMakeType?)x).FirstOrDefault();
+        if(row is not { } charaMakeTypes)
+            return new MenuCollection([]);
 
         for(uint i = 0; i < charaMakeTypes.CharaMakeStruct.Count; ++i)
         {
             var firstChar = charaMakeTypes.CharaMakeStruct[(int)i];
 
-            var title = firstChar.Menu.ValueNullable?.Text.ExtractText() ?? "Unknown";
+            var title = firstChar.Menu.ValueNullable?.Text.ExtractText() ?? "未知";
             var menuType = (MenuType)firstChar.SubMenuType;
             var subMenuNum = firstChar.SubMenuNum;
             var subMenuMask = firstChar.SubMenuMask;

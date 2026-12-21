@@ -86,10 +86,10 @@ public class ProjectWindow : Window, IDisposable
 
                 if(_projectSystem.BrioProjects.Projects.Count == 0)
                 {
-                    ImGui.TextDisabled("No saved projects yet.");
-                    ImGui.TextWrapped("A project stores your current Brio scene.");
+                    ImGui.TextDisabled("还没有保存的项目。");
+                    ImGui.TextWrapped("项目可以保存当前的 Brio 场景。");
 
-                    if(ImBrio.Button("Save current scene as a new project", FontAwesomeIcon.FileCirclePlus, new(ImBrio.GetRemainingWidth(), 0), centerTest: true))
+                    if(ImBrio.Button("将当前场景另存为新项目", FontAwesomeIcon.FileCirclePlus, new(ImBrio.GetRemainingWidth(), 0), centerTest: true))
                         ModalManager.Instance.OpenSaveProjectModal();
 
                     return;

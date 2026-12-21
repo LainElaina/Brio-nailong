@@ -372,20 +372,31 @@ public static partial class ImBrio
     [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
     public static bool BorderedGameIcon(string id, uint iconId, string fallback, string? description = null, ImGuiButtonFlags flags = ImGuiButtonFlags.MouseButtonLeft, Vector2? size = null)
     {
-        IDalamudTextureWrap? iconTex = null;
+        return BorderedGameIcon(id, GetGameIcon(iconId, fallback), description, flags, size);
+    }
+
+    private static IDalamudTextureWrap? GetGameIcon(uint iconId, string fallback)
+    {
         try
         {
-            if(iconId != 0)
-                iconTex = UIManager.Instance.TextureProvider.GetFromGameIcon(iconId).GetWrapOrEmpty();
+            if(iconId != 0 && UIManager.Instance.TextureProvider.GetFromGameIcon(iconId).GetWrapOrDefault(null) is { } icon
+                && icon.Handle != IntPtr.Zero)
+                return icon;
         }
-        catch
+        catch(Exception)
         {
-            // ignored
+            // Invalid game icon IDs can throw before a texture is created.
         }
+        return TryLoadIcon(fallback);
+    }
 
-        iconTex ??= ResourceProvider.Instance.GetResourceImage(fallback);
-
-        return BorderedGameIcon(id, iconTex, description, flags, size);
+    public static void DrawStatusIcon(uint iconId, float height)
+    {
+        var icon = GetGameIcon(iconId, "Images.StatusEffect.png");
+        if(icon is not null && icon.Handle != IntPtr.Zero && icon.Height > 0)
+            ImGui.Image(icon.Handle, new Vector2(height * icon.Width / icon.Height, height));
+        else
+            ImGui.Dummy(new Vector2(height));
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
@@ -395,7 +406,7 @@ public static partial class ImBrio
         try
         {
             if(texPath.IsNullOrEmpty() is false)
-                iconTex = UIManager.Instance.TextureProvider.GetFromGame(texPath).GetWrapOrEmpty();
+                iconTex = UIManager.Instance.TextureProvider.GetFromGame(texPath).GetWrapOrDefault(null);
         }
         catch
         {
@@ -403,22 +414,33 @@ public static partial class ImBrio
         }
 
         if(fallback is not null)
-            iconTex ??= ResourceProvider.Instance.GetResourceImage(fallback);
+            iconTex ??= TryLoadIcon(fallback);
 
-        if(iconTex is not null)
-            return BorderedGameIcon(id, iconTex, description, flags, size);
+        return BorderedGameIcon(id, iconTex, description, flags, size);
+    }
 
-        return false;
+    private static IDalamudTextureWrap? TryLoadIcon(string? name)
+    {
+        if(string.IsNullOrWhiteSpace(name)) return null;
+        try
+        {
+            return ResourceProvider.Instance.GetResourceImage(name);
+        }
+        catch(Exception)
+        {
+            // Keep the selector usable even when its fallback texture fails to load.
+            return null;
+        }
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
-    public static bool BorderedGameIcon(string id, IDalamudTextureWrap texture, string? description = null, ImGuiButtonFlags flags = ImGuiButtonFlags.MouseButtonLeft, Vector2? size = null)
+    public static bool BorderedGameIcon(string id, IDalamudTextureWrap? texture, string? description = null, ImGuiButtonFlags flags = ImGuiButtonFlags.MouseButtonLeft, Vector2? size = null)
     {
         using(ImRaii.PushId(id))
         {
             bool result = false;
 
-            var border = ResourceProvider.Instance.GetResourceImage("Images.IconBorder.png");
+            var border = TryLoadIcon("Images.IconBorder.png");
 
             var startPos = ImGui.GetCursorPos();
 
@@ -427,16 +449,24 @@ public static partial class ImBrio
             var offsetTopLeft = new Vector2(6, 3);
             var offsetBottomRight = new Vector2(1, 9);
 
-            var realSize = border.Size - offsetTopLeft - offsetBottomRight;
+            var borderSize = border?.Size ?? new Vector2(64);
+            var realSize = Vector2.Max(Vector2.One, borderSize - offsetTopLeft - offsetBottomRight);
 
             var scale = containedSize / realSize;
 
             var scaleOffsetTopLeft = offsetTopLeft * scale;
 
-            var totalSize = border.Size * scale + scaleOffsetTopLeft;
+            var totalSize = borderSize * scale + scaleOffsetTopLeft;
 
             ImGui.SetCursorPos(startPos + scaleOffsetTopLeft);
-            ImGui.Image(texture.Handle, containedSize);
+            if(texture is not null && texture.Handle != IntPtr.Zero)
+                ImGui.Image(texture.Handle, containedSize);
+            else
+            {
+                var pos = ImGui.GetCursorScreenPos();
+                ImGui.GetWindowDrawList().AddRectFilled(pos, pos + containedSize, ImGui.GetColorU32(ImGuiCol.FrameBg));
+                ImGui.Dummy(containedSize);
+            }
 
             if(flags.HasFlag(ImGuiButtonFlags.MouseButtonLeft) || flags.HasFlag(ImGuiButtonFlags.MouseButtonRight) || flags.HasFlag(ImGuiButtonFlags.MouseButtonMiddle))
             {
@@ -453,7 +483,10 @@ public static partial class ImBrio
             }
 
             ImGui.SetCursorPos(startPos);
-            ImGui.Image(border.Handle, totalSize);
+            if(border is not null && border.Handle != IntPtr.Zero)
+                ImGui.Image(border.Handle, totalSize);
+            else
+                ImGui.Dummy(totalSize);
 
             if(!string.IsNullOrEmpty(description))
             {

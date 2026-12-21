@@ -50,5 +50,5 @@ $sdk = "$env:LOCALAPPDATA\Microsoft\dotnet"
 $env:PATH = "$sdk;$env:PATH"
 $env:DOTNET_ROOT = $sdk
 $test = Join-Path $env:TEMP ("BrioNailong-" + [guid]::NewGuid())
-dotnet run -c Release --project Tests/PackageCheck -- ..\release\BrioNailong-CN-0.8.2.2.zip $test (Get-Command ffmpeg.exe).Source
+dotnet run -c Release --project Tests/PackageCheck -- ..\release\BrioNailong-CN-0.8.2.2-r2.zip $test (Get-Command ffmpeg.exe).Source
 ~~~

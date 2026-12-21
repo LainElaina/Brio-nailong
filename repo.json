@@ -25,8 +25,8 @@
     "DownloadCount": 0,
     "TestingAssemblyVersion": "0.8.2.2",
     "TestingDalamudApiLevel": 15,
-    "DownloadLinkInstall": "https://github.com/LainElaina/Brio-nailong/releases/download/v0.8.2.2/BrioNailong-CN-0.8.2.2.zip",
-    "DownloadLinkTesting": "https://github.com/LainElaina/Brio-nailong/releases/download/v0.8.2.2/BrioNailong-CN-0.8.2.2.zip",
-    "DownloadLinkUpdate": "https://github.com/LainElaina/Brio-nailong/releases/download/v0.8.2.2/BrioNailong-CN-0.8.2.2.zip"
+    "DownloadLinkInstall": "https://github.com/LainElaina/Brio-nailong/releases/download/v0.8.2.2-r2/BrioNailong-CN-0.8.2.2-r2.zip",
+    "DownloadLinkTesting": "https://github.com/LainElaina/Brio-nailong/releases/download/v0.8.2.2-r2/BrioNailong-CN-0.8.2.2-r2.zip",
+    "DownloadLinkUpdate": "https://github.com/LainElaina/Brio-nailong/releases/download/v0.8.2.2-r2/BrioNailong-CN-0.8.2.2-r2.zip"
   }
 ]

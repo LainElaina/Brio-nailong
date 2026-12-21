@@ -1,4 +1,3 @@
-using Brio.Resources;
 using Brio.Resources.Extra;
 using Dalamud.Interface.Textures.TextureWraps;
 using Dalamud.Plugin.Services;
@@ -35,17 +34,14 @@ internal sealed class ModelPreviewService(ITextureProvider textures) : IDisposab
     private long _since;
     private long _blockedUntil;
     private long _lastFrame;
-    private readonly Lazy<ModelIconIndex> _icons = new(() => new(GameDataProvider.Instance.ModelDatabase.GetAllGear()));
 
-    public uint LocalIcon(string path) => path.StartsWith("chara/", StringComparison.Ordinal) ? _icons.Value.Lookup(path) : 0;
-
-    public static string? Address(string path, bool duplicate)
+    public static string? Address(string path, ushort code)
     {
-        if(!path.EndsWith(".mdl", StringComparison.Ordinal) ||
+        if(code is not (1 or 2) || !path.EndsWith(".mdl", StringComparison.Ordinal) ||
             !(path.StartsWith("bg/", StringComparison.Ordinal) || path.StartsWith("bgcommon/", StringComparison.Ordinal)) ||
             path.Length > 240 || path.Contains("..", StringComparison.Ordinal) ||
             !path.All(c => char.IsAsciiLetterOrDigit(c) || c is '_' or '/' or '-' or '.')) return null;
-        var key = duplicate ? "prev/m~" + path[..^4].Replace('/', '~') : PathData.FileName(path);
+        var key = code == 2 ? "prev/m~" + path[..^4].Replace('/', '~') : PathData.FileName(path);
         return "https://xiv-preview.top/img/" + key + ".webp";
     }
 
@@ -69,11 +65,16 @@ internal sealed class ModelPreviewService(ITextureProvider textures) : IDisposab
             _since = now;
         }
         _lastFrame = frame;
-        var icon = LocalIcon(path);
-        if(icon != 0)
+        var code = db.PreviewCode(path);
+        if(code == 0 || code == 3)
         {
-            status = "国服物品图标 · 同模型可能有多种配色";
-            return textures.GetFromGameIcon(icon).GetWrapOrDefault(null);
+            status = code == 0 ? "站方未收录此路径" : "站方索引标记为缺图，可自行拍摄";
+            return null;
+        }
+        if(code >= 4)
+        {
+            status = "XIV-preview · 国服物品图标，同模型可能有多种配色";
+            return textures.GetFromGameIcon((uint)code).GetWrapOrDefault(null);
         }
         if(_cache.TryGetValue(path, out var hit) && now < hit.Until)
         {
@@ -87,7 +88,7 @@ internal sealed class ModelPreviewService(ITextureProvider textures) : IDisposab
         }
         status = "悬停加载 XIV-preview…";
         if(now - _since < 400 || _loading != null) return null;
-        var url = Address(path, db.GetPathsByFileName(PathKind.Model, path).Count > 1);
+        var url = Address(path, code);
         if(url == null)
         {
             status = "此类模型没有可用的场景预览";

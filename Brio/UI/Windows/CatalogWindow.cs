@@ -747,7 +747,7 @@ public class CatalogWindow : Window, IDisposable
             _configurationService.Configuration.Interface.OnlineModelPreviews = online;
             _configurationService.Save();
         }
-        ImBrio.AttachToolTip("实验功能。悬停时向 xiv-preview.top 请求场景模型图片，最多缓存 32 张。部分模型可能缺图或与站点修正图不同。装备使用国服物品图标。");
+        ImBrio.AttachToolTip("实验功能。悬停时向 xiv-preview.top 请求场景模型图片，最多缓存 32 张。部分条目缺图，站点限流时暂停。装备使用国服物品图标。");
         ImGui.SameLine();
         ImGui.TextDisabled($"{_filteredModels.Count:N0} / {_allModels.Count:N0}");
     }
@@ -974,7 +974,7 @@ public class CatalogWindow : Window, IDisposable
         using(ImRaii.Group())
         {
             var preview = kind == ObjectPathKind.Model && PreviewEnabled ? _previews.Cached(path) : null;
-            if(kind == ObjectPathKind.Model && PreviewEnabled && iconId == 0) iconId = _previews.LocalIcon(path);
+            if(kind == ObjectPathKind.Model && PreviewEnabled && iconId == 0) iconId = _pathMetadata.PathDatabase.PreviewIcon(path);
             clicked = preview == null
                 ? ImBrio.BorderedGameIcon(key, iconId, "Images.UnknownIcon.png", size: new Vector2(iconSize))
                 : ImBrio.BorderedGameIcon(key, preview, size: new Vector2(iconSize));

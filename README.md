@@ -29,13 +29,15 @@ Brio 奶龙版 是面向《最终幻想 XIV》国服的 [Brio](https://github.co
 <a id="install"></a>
 ## 安装与备份
 
-### 安装 0.8.2.2
+### 安装 0.8.2.2 修订包 R2
 
-[下载国服安装包](https://github.com/LainElaina/Brio-nailong/releases/download/v0.8.2.2/BrioNailong-CN-0.8.2.2.zip) · [查看发布说明](https://github.com/LainElaina/Brio-nailong/releases/tag/v0.8.2.2)
+**R2 加入在线预览，默认关闭。** 窗口仍显示 0.8.2.2。若装过同版本首包，卫月可能不会自动更新，请退出游戏后更换完整的 R2 安装包。可在物体目录的「世界物体」里查找「在线预览 · XIV-preview」确认版本。
+
+[下载国服安装包](https://github.com/LainElaina/Brio-nailong/releases/download/v0.8.2.2-r2/BrioNailong-CN-0.8.2.2-r2.zip) · [查看发布说明](https://github.com/LainElaina/Brio-nailong/releases/tag/v0.8.2.2-r2)
 
 可以在国服卫月的第三方插件仓库中添加 [repo.json](https://raw.githubusercontent.com/LainElaina/Brio-nailong/main/repo.json)，保存后核对插件名称和仓库来源。已有原版或开发版时先备份、停用并检查同名冲突。想保留原版安装目录，建议按下文使用独立开发路径。两种方式只选一种。
 
-拿到 `BrioNailong-CN-0.8.2.2.zip` 后，完整解压到单独的固定目录，例如 `D:\FF14 Plugins\BrioNailong\`。如果手里只有源码，请按[源码构建](#build)生成这个 ZIP。GitHub 的 **Code → Download ZIP** 是源码包。升级已有开发版时可保留原目录名和卫月加载路径，退出游戏后完整更换文件。
+拿到 `BrioNailong-CN-0.8.2.2-r2.zip` 后，完整解压到单独的固定目录，例如 `D:\FF14 Plugins\BrioNailong\`。如果手里只有源码，请按[源码构建](#build)生成这个 ZIP。GitHub 的 **Code → Download ZIP** 是源码包。升级已有开发版时可保留原目录名和卫月加载路径，退出游戏后完整更换文件。
 
 解压后检查以下文件是否处在同一层级，其余依赖也要保留。
 
@@ -257,13 +259,14 @@ bgcommon/world/vfx_world/vfx/eff/w0smok001a_y.avfx
 <a id="thumb"></a>
 ## 世界物体缩略图
 
-### 在线选景
+### 在线选景（实验功能）
 
 打开 **＋ → 打开物体目录 → 世界物体**，勾选 **在线预览 · XIV-preview**，在列表或网格里悬停约 0.4 秒。可搜 `aqa_c1_m0005_0a` 试用。加载成功的图片会显示在提示框里，网格也会复用最近浏览的图片。感谢 **Crescent** 提议接入 [XIV-preview](https://xiv-preview.top/)。
 
 - 默认关闭。开启后只在悬停时向站点发送图片请求，地址含文件名或模型路径，不读取浏览器登录信息。最多在内存中缓存 32 张图，不把网站图库打进安装包。遇到访问限制时会暂停请求。
-- 附件中有 127,261 条场景模型路径，其中 22,922 条涉及重名，采用完整路径区分。已离线核对地址唯一性并在线抽测。附件当时标记 3,839 条场景模型缺图。站点的人工修正和最新增删尚未逐项核完，在线预览为实验功能，无法保证每项都有正确实拍图。
-- 装备、饰品和武器按模型及部位查国服物品图标，本机匹配到 18,001 条模型路径。共用模型的物品可能有不同颜色。其他角色模型和场景组仍可用下方工具自行拍摄。
+- 已将站方六份主清单与七份补充清单中的模型按完整路径和国服客户端核对。站方的 127,162 条场景记录全部找到，103,781 条按文件名取图，19,542 条按完整路径取图，3,839 条标记为缺图。另有 102 条仅本地收录。没有映射时不会借用同名模型的图片。
+- 18,126 条装备、饰品和武器路径直接使用站方指定的 4,653 个国服物品图标。共用模型可能有多种配色。其余 4,231 条角色类模型没有对应图标。
+- 合计 123,323 个场景图片地址和 18,126 条物品图标映射。核对覆盖所有索引记录。发布前跨资料片抽测了 32 张实图，均可通过安装包内的解码器读取。未逐张下载或目视验图。站点更新、缺图、限流和网络状态可能影响显示。没有图片的资源及场景组可以自行拍摄。
 
 ### 本地拍摄和导出
 
@@ -308,7 +311,7 @@ Set-Location Brio-nailong
 
 - 已经克隆但缺少 `Libs/Brio API` 时，先运行 `git submodule update --init --recursive`。
 - 自定义卫月位置可用 `.\build-cn.ps1 -DalamudHome 'D:\Dalamud\dev'`。传入直接包含 `Dalamud.dll` 的目录。
-- 构建脚本会校验卫月版本、还原锁定的依赖、下载并校验 libwebp 工具。默认成品位于仓库的**上一级目录** `..\release\BrioNailong-CN-0.8.2.2.zip`。解压后回到[安装步骤](#install)。
+- 构建脚本会校验卫月版本、还原锁定的依赖、下载并校验 libwebp 工具。默认成品位于仓库的**上一级目录** `..\release\BrioNailong-CN-0.8.2.2-r2.zip`。解压后回到[安装步骤](#install)。
 - 开发依赖和插件包是两套文件。构建时使用本机卫月，分发包无需附带卫月本体。FFmpeg 为可选外部工具。
 
 ### 离线自检
@@ -322,7 +325,7 @@ if (Test-Path "$localSdk\sdk\10.*") {
     $env:PATH = "$localSdk;$env:PATH"
 }
 $testDir = Join-Path $env:TEMP ("BrioNailong-" + [guid]::NewGuid())
-$checkArgs = @('..\release\BrioNailong-CN-0.8.2.2.zip', $testDir)
+$checkArgs = @('..\release\BrioNailong-CN-0.8.2.2-r2.zip', $testDir)
 $ffmpeg = Get-Command ffmpeg.exe -ErrorAction SilentlyContinue
 if ($ffmpeg) { $checkArgs += $ffmpeg.Source }
 dotnet run -c Release --project Tests/PackageCheck -- @checkArgs

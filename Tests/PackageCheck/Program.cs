@@ -116,32 +116,39 @@ if (asm.GetName().Version! >= new Version(0, 8, 2, 1))
         Check(decode(pixel).AsSpan(0, 8).SequenceEqual(new byte[] {137, 80, 78, 71, 13, 10, 26, 10}), "decode WebP with packaged native library");
         try { decode(new byte[12]); throw new Exception("invalid image accepted"); }
         catch (InvalidDataException) { Check(true, "reject invalid preview"); }
-        var address = previews.GetMethod("Address")!.CreateDelegate<Func<string, bool, string?>>();
-        var all = known.Except(legacy).Where(p => p.EndsWith(".mdl")).ToArray();
-        var model = Enum.Parse(asm.GetType("Brio.Resources.Extra.PathKind", true)!, "Model");
-        var getPaths = pathType.GetMethod("GetPathsByFileName")!;
-        var names = all.CountBy(p => Path.GetFileNameWithoutExtension(p)).ToDictionary();
+        var address = previews.GetMethod("Address")!.CreateDelegate<Func<string, ushort, string?>>();
+        var readCode = pathType.GetMethod("PreviewCode")!;
+        var codes = readCode.CreateDelegate<Func<string, ushort>>(db);
+        var clientCodes = readCode.CreateDelegate<Func<string, ushort>>(filtered);
+        var all = known.Where(p => p.EndsWith(".mdl")).Order(StringComparer.Ordinal).ToArray();
+        var previewRows = string.Concat(all.Select(p => $"{p}\t{codes(p)}\n"));
+        Check(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(previewRows))) ==
+            "10C2F44160AF4854DFFDD6DC4477E63507412F30138D15A409477E0CBCBF0299", "snapshot of all path-to-preview mappings");
         var urls = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        int duplicates = 0;
         foreach (string path in all)
         {
-            var collisions = (IReadOnlyList<string>)getPaths.Invoke(filtered, [model, path])!;
-            if (collisions.Count != names[Path.GetFileNameWithoutExtension(path)]) throw new InvalidDataException(path);
-            bool duplicate = collisions.Count > 1;
-            string? url = address(path, duplicate);
-            if (path.StartsWith("chara/"))
+            var code = codes(path);
+            if (clientCodes(path) != (legacy.Contains(path) ? 0 : code)) throw new InvalidDataException(path);
+            string? url = address(path, code);
+            if (code is 1 or 2)
             {
-                if (url != null) throw new InvalidDataException(path);
-                continue;
+                if (url == null || !urls.Add(url)) throw new InvalidDataException(path);
             }
-            if (duplicate) duplicates++;
-            if (url == null || !urls.Add(url)) throw new InvalidDataException(path);
+            else if (url != null || (code >= 4 && !path.StartsWith("chara/"))) throw new InvalidDataException(path);
         }
-        Check(urls.Count == 127261 && duplicates == 22922, "unique scene URLs including 22922 paths with repeated names");
+        Check(urls.Count == 123323 && all.Count(p => codes(p) == 2) == 19542, "unique confirmed preview URLs");
+        Check(all.Count(p => codes(p) >= 4) == 18126 && all.Where(p => codes(p) >= 4).Select(codes).Distinct().Count() == 4653,
+            "in-game icon references");
+        Check(all.Count(p => codes(p) == 3) == 8070 && missing.Where(p => p.EndsWith(".mdl")).All(p => codes(p) == 3),
+            "skip all known missing models");
+        Check(codes("bg/ffxiv/fst_f1/twn/common/bgparts/f1t0_a0_drglo.mdl") == 0 &&
+            codes("bg/ffxiv/fst_f1/twn/f1ta/bgparts/f1t0_a0_drglo.mdl") == 1 &&
+            codes("bg/ex1/01_roc_r2/common/bgparts/r200_a0_itm14.mdl") == 2 &&
+            codes("chara/weapon/w0101/obj/body/b0010/model/w0101b0010.mdl") == 30295, "directory-specific exceptions");
         Check(urls.Contains("https://xiv-preview.top/img/prev/m~bg~ex1~01_roc_r2~dun~r2d1~bgplate~0098.webp")
             && urls.Contains("https://xiv-preview.top/img/aqa_c1_m0005_0a.webp"), "XIV-preview path formats");
         Check(new[] { "bg/../file.mdl", "bg/file?x.mdl", "vfx/test.avfx", "https://example.org/file.mdl" }
-            .All(path => address(path, false) == null && address(path, true) == null), "reject non-model and unsafe paths");
+            .All(path => address(path, 1) == null && address(path, 2) == null), "reject non-model and unsafe paths");
     }
     foreach (var (name, count) in new[] { ("Models", 149618), ("Vfx", 52961), ("SharedGroups", 7788) })
     {

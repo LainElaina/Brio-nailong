@@ -426,6 +426,12 @@ public sealed class PathDatabase
     public PathIndex Models => _modelIndex;
     public PathIndex SharedGroups { get; private init; } = PathIndex.FromLines([]);
     public IReadOnlyList<string> MissingPreviewPaths { get; private init; } = [];
+    private Dictionary<string, ushort> ModelPreviews { get; init; } = [];
+
+    // 0: no website record, 1: file stem, 2: encoded full path, 3: no image,
+    // 4 and higher: in-game icon ID. Key the lookup by the entire resource path.
+    public ushort PreviewCode(string path) => ModelPreviews.GetValueOrDefault(path);
+    public uint PreviewIcon(string path) => PreviewCode(path) is ushort icon and >= 4 ? icon : 0u;
     public PathIndex Vfx => _vfxIndex;
     public PathIndex GetIndex(PathKind kind) => kind == PathKind.Vfx ? _vfxIndex : _modelIndex;
 
@@ -561,17 +567,27 @@ public sealed class PathDatabase
     {
         using var decompress = new GZipStream(file, CompressionMode.Decompress);
         var data = ReadPaths(decompress);
+        // Resolve the parallel column before client-specific filtering changes row positions.
+        var previews = new Dictionary<string, ushort>(StringComparer.Ordinal);
+        if(data.ModelPreviewCodes.Count == data.MdlPaths.Count)
+        {
+            for(int i = 0; i < data.MdlPaths.Count; i++)
+                if(data.ModelPreviewCodes[i] != 0)
+                    previews.Add(data.MdlPaths[i], data.ModelPreviewCodes[i]);
+        }
         // Only probe entries unique to the older catalog. The full list was checked against CN SqPack at import.
         if(exists != null)
         {
             var absent = data.LegacyOnlyPaths.Where(path => !exists(path)).ToHashSet(StringComparer.OrdinalIgnoreCase);
             data.MdlPaths.RemoveAll(absent.Contains);
+            foreach(var path in absent) previews.Remove(path);
             data.AvfxPaths.RemoveAll(absent.Contains);
         }
         return new PathDatabase(PathIndex.FromLines(data.MdlPaths), PathIndex.FromLines(data.AvfxPaths), pluginStore, userStore)
         {
             SharedGroups = PathIndex.FromLines(data.SgbPaths),
             MissingPreviewPaths = data.MissingPreviewPaths,
+            ModelPreviews = previews,
         };
     }
 
@@ -641,6 +657,7 @@ public sealed class PathDatabase
 public sealed class PathsFile
 {
     public List<string> MdlPaths { get; set; } = [];
+    public List<ushort> ModelPreviewCodes { get; set; } = [];
     public List<string> AvfxPaths { get; set; } = [];
     public List<string> SgbPaths { get; set; } = [];
     public List<string> MissingPreviewPaths { get; set; } = [];

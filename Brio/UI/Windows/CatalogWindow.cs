@@ -1,3 +1,4 @@
+using Brio.Game.WorldObjects.Objects;
 using Brio.Config;
 using Brio.Game.Core;
 using Brio.Game.GPose;
@@ -215,10 +216,23 @@ public class CatalogWindow : Window, IDisposable
         }
     }
 
+    private int _vfxMode;
+    private static readonly string[] VfxModes = ["自动识别", "角色特效", "状态特效", "目标特效"];
+
+    private void DrawVfxMode()
+    {
+        ImGui.SetNextItemWidth(-1);
+        ImGui.Combo("###vfx_mode", ref _vfxMode, VfxModes, VfxModes.Length);
+        ImGui.TextDisabled(_worldObjectService.ActorVfxLifecycleAvailable
+            ? $"特效绑定目标：{_worldObjectService.ActorVfxTargetName}"
+            : "当前客户端无法管理绑定特效，仅可使用静态特效");
+    }
+
     private void DrawSpawnTab()
     {
         float buttonWidth = 110 * ImGuiHelpers.GlobalScale;
 
+        DrawVfxMode();
         ImGui.TextUnformatted("输入游戏路径（.mdl、.avfx 等）");
 
         ImBrio.HorizontalPadding(2);
@@ -693,6 +707,7 @@ public class CatalogWindow : Window, IDisposable
     }
     private void DrawVfxFilters()
     {
+        DrawVfxMode();
         if(DrawSearchAndViewMode(ref _vfxSearch, ref _vfxDisplayMode, "vfx_view"))
             ApplyVfxFilter();
 
@@ -705,7 +720,7 @@ public class CatalogWindow : Window, IDisposable
         if(ImBrio.MultiComboBox("###vfx_asset", _vfxAssetOptions, ref _selectedVfxAssets, half, "全部资产类型"))
             ApplyVfxFilter();
 
-        ImGui.TextUnformatted($"{_filteredVfx.Count:N0} of {_allVfx.Count:N0} items");
+        ImGui.TextUnformatted($"{_filteredVfx.Count:N0} / {_allVfx.Count:N0} 条");
     }
 
     private unsafe void DrawWorldList(List<GamePathInfo> items, List<ListRowRef> rows, ObjectPathKind kind, string idPrefix)
@@ -955,7 +970,15 @@ public class CatalogWindow : Window, IDisposable
         {
             case ObjectPathKind.SharedGroup: _worldObjectService.SpawnFurniture(path); break;
             case ObjectPathKind.Model: _worldObjectService.SpawnBgObject(path); break;
-            case ObjectPathKind.VFX: _worldObjectService.SpawnStaticVfx(path); break;
+            case ObjectPathKind.VFX:
+                if(_vfxMode == 0) _worldObjectService.SpawnStaticVfx(path);
+                else _worldObjectService.SpawnActorVfx(path, _vfxMode switch
+                {
+                    2 => ActorVfxObject.ActorVfxKind.Status,
+                    3 => ActorVfxObject.ActorVfxKind.Target,
+                    _ => ActorVfxObject.ActorVfxKind.Actor
+                });
+                break;
         }
 
         _quickAccess.PushRecent(MakeEntry(kind, path, name, iconId));

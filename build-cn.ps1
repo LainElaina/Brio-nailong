@@ -30,10 +30,27 @@ try {
     $null = New-Item -ItemType Directory -Path $Output -Force
     $file = Join-Path (Resolve-Path $Output).Path "BrioPlus-CN-$version.zip"
     Add-Type -AssemblyName System.IO.Compression.FileSystem
+    $webpExe = Join-Path $bin 'tools\libwebp\img2webp.exe'
+    $webpHash = 'A99FEDA6C34649A381E37E999D1318C571AD9F3FC7F2624B093B0C92EC56B5B1'
+    if (!(Test-Path $webpExe) -or (Get-FileHash $webpExe).Hash -ne $webpHash) {
+        $archive = Join-Path $PSScriptRoot 'Brio\obj\libwebp-1.4.0.zip'
+        Invoke-WebRequest 'https://storage.googleapis.com/downloads.webmproject.org/releases/webp/libwebp-1.4.0-windows-x64.zip' -OutFile $archive
+        if ((Get-FileHash $archive).Hash -ne '0E77CFD844F9A25EE10C7BC4FEF145A0A855E3BE61F9CE0E1893C27A604DAB81') { throw 'libwebp archive mismatch' }
+        $null = New-Item -ItemType Directory -Path (Split-Path $webpExe) -Force
+        $vendor = [IO.Compression.ZipFile]::OpenRead($archive)
+        try {
+            $entry = $vendor.GetEntry('libwebp-1.4.0-windows-x64/bin/img2webp.exe')
+            [IO.Compression.ZipFileExtensions]::ExtractToFile($entry, $webpExe, $true)
+        } finally { $vendor.Dispose() }
+    }
+    if ((Get-FileHash $webpExe).Hash -ne $webpHash) { throw 'img2webp checksum mismatch' }
     $zip = [IO.Compression.ZipFile]::Open("$file.tmp", [IO.Compression.ZipArchiveMode]::Create)
     try {
         $deps = Get-Content "$bin\Brio.deps.json" -Raw | ConvertFrom-Json
-        $files = @('Brio.json', 'Brio.deps.json', 'Brio.dll', 'Brio.API.dll')
+        foreach ($notice in 'COPYING','PATENTS') {
+            $null = [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, "$PSScriptRoot\ThirdParty\libwebp\$notice", "tools/libwebp/$notice")
+        }
+        $files = @('tools/libwebp/img2webp.exe', 'Brio.json', 'Brio.deps.json', 'Brio.dll', 'Brio.API.dll')
         foreach ($dep in $deps.targets.($deps.runtimeTarget.name).PSObject.Properties.Value) {
             foreach ($asset in $dep.runtime.PSObject.Properties.Name) {
                 if ($asset) { $files += [IO.Path]::GetFileName($asset) }

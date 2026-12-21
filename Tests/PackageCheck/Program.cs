@@ -1,0 +1,89 @@
+using System.IO.Compression;
+using System.Reflection;
+using System.Runtime.Loader;
+using System.Text.Json;
+
+// Only invoke managed helpers in a package built from this checkout. Never start the plugin.
+if (args.Length < 2) throw new ArgumentException("Expected package.zip, scratch folder, optional ffmpeg.exe");
+var output = Path.GetFullPath(args[1]);
+var bin = Path.Combine(output, "bin-" + Guid.NewGuid().ToString("N"));
+ZipFile.ExtractToDirectory(args[0], bin);
+var host = Environment.GetEnvironmentVariable("DALAMUD_HOME") ??
+    Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "XIVLauncherCN", "addon", "Hooks", "dev");
+AssemblyLoadContext.Default.Resolving += (ctx, id) =>
+{
+    foreach (var dir in new[] { bin, host })
+    {
+        string path = Path.Combine(dir, id.Name + ".dll");
+        if (File.Exists(path)) return ctx.LoadFromAssemblyPath(path);
+    }
+    return null;
+};
+static void Check(bool ok, string name)
+{
+    if (!ok) throw new Exception(name);
+    Console.WriteLine("PASS " + name);
+}
+var asm = AssemblyLoadContext.Default.LoadFromAssemblyPath(Path.Combine(bin, "Brio.dll"));
+var manifest = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(bin, "Brio.json"))).RootElement;
+Check(manifest.GetProperty("Name").GetString() == "Brio Plus" &&
+    manifest.GetProperty("InternalName").GetString() == "Brio" &&
+    manifest.GetProperty("DalamudApiLevel").GetInt32() == 15 &&
+    manifest.GetProperty("AssemblyVersion").GetString() == asm.GetName().Version!.ToString(), "CN manifest " + asm.GetName().Version);
+Check(File.Exists(Path.Combine(bin, "runtimes/win-x64/native/blake3_dotnet.dll")), "native x64 dependency");
+foreach (var reference in asm.GetReferencedAssemblies()) Assembly.Load(reference);
+Check(asm.GetTypes().Length > 100, "resolve plugin types against CN host");
+string Resource(string name)
+{
+    using var stream = asm.GetManifestResourceStream("Brio.Resources.Embedded." + name)!;
+    using var reader = new StreamReader(stream);
+    return reader.ReadToEnd();
+}
+var bones = JsonDocument.Parse(Resource("Language.en.json")).RootElement.GetProperty("bones");
+Check(bones.GetProperty("n_root").GetString() == "根骨骼", "Chinese translations");
+foreach (var icon in new[] { "Head", "UnknownIcon", "IconBorder", "StatusEffect", "LegacyTattoo" })
+{
+    using var stream = asm.GetManifestResourceStream($"Brio.Resources.Embedded.Images.{icon}.png")!;
+    using var png = new Bitmap(stream);
+    Check(png.Width > 0 && png.Height > 0, icon);
+}
+if (asm.GetName().Version!.Build == 1) return;
+var dtoType = asm.GetType("Brio.Services.Models.WorldObjectDTO", true)!;
+var targetName = dtoType.GetProperty("ActorVfxTargetName")!;
+var dto = Activator.CreateInstance(dtoType)!;
+Check(targetName.GetValue(dto) == null, "legacy scene target defaults to null");
+targetName.SetValue(dto, "测试角色");
+Check((string?)targetName.GetValue(dto) == "测试角色", "actor binding property");
+object? Call(string type, string method, params object?[] values)
+    => asm.GetType("Brio." + type, true)!.GetMethod(method, BindingFlags.Public | BindingFlags.Static)!.Invoke(null, values);
+var types = asm.GetType("Brio.Game.WorldObjects.WorldObjectType", true)!;
+Check(string.Join(",", Enum.GetNames(types)) == "BgObject,StaticVfx,Prop,Furniture,ActorVfx,StatusVfx,TargetVfx", "scene type order");
+var rows = Resource("Data.avfx_durations.csv").Split('\n', StringSplitOptions.RemoveEmptyEntries).Skip(1).Select(row => row.Split(',')[0]).ToArray();
+Check(rows.Length == 18003 && rows.Distinct().Count() == 18003, "AVFX resource and unique paths");
+var flat = rows.Select(path => (string)Call("Core.OutputNaming", "Flatten", path)!).ToArray();
+Check(flat.Distinct(StringComparer.OrdinalIgnoreCase).Count() == rows.Length &&
+    rows.Zip(flat).All(pair => (bool)Call("Core.OutputNaming", "IsReversible", pair.First, pair.Second)!), "18,003 output names and round trips");
+using var blank = new Bitmap(96, 96);
+using var lit = new Bitmap(96, 96);
+using (var graphics = Graphics.FromImage(lit)) graphics.FillRectangle(Brushes.White, 24, 24, 48, 48);
+const string analysis = "Game.VFX.VfxFrameAnalysis";
+Check((double)Call(analysis, "NonBlankFraction", blank, 8, 1)! == 0, "blank frame");
+var coverage = ((double, double, int))Call(analysis, "DiffMetrics", lit, blank, null, 12, 0)!;
+Check(coverage.Item1 == 0.25 && coverage.Item3 > 0, "frame difference");
+const string encoder = "Game.VFX.VfxPreviewEncoder";
+var frames = new[] { blank, lit, blank, lit };
+var durations = new[] { 100, 120, 100, 120 };
+var webp = Path.Combine(output, "预览 sample.webp");
+var exe = (string)Call(encoder, "ResolveEncoder", "")!;
+Check(exe == Path.Combine(bin, "tools", "libwebp", "img2webp.exe"), "bundled encoder");
+object?[] web = [exe, frames, durations, webp, 80f, false, 96, null, null, 2, null];
+Check((bool)Call(encoder, "TryEncodeAnimatedWebp", web)! && File.ReadAllBytes(webp).AsSpan().IndexOf("ANIM"u8) >= 0, "animated WebP " + web[8] + " " + web[7]);
+if (args.Length > 2)
+{
+    foreach (var size in new[] { 96, 512 })
+    {
+        var mp4 = Path.Combine(output, $"预览 sample-{size}.mp4");
+        object?[] video = [args[2], frames, durations, mp4, size, null, 24, null, null, null];
+        Check((bool)Call(encoder, "TryEncodeMp4", video)! && video[7] == null && new FileInfo(mp4).Length > 0, $"MP4 {size}px {video[9]} {video[8]} {video[7]}");
+    }
+}

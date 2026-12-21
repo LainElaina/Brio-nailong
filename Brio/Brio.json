@@ -2,7 +2,7 @@
   "Author": "Minmoose, Asgard, MeowZWR and contributors / LainElaina & KanameMadoka520",
   "Name": "Brio Plus",
   "InternalName": "Brio",
-  "AssemblyVersion": "0.8.1.0",
+  "AssemblyVersion": "0.8.2.0",
   "Description": "Brio Plus 国服版\n支持角色外观与骨骼编辑、动作时间轴、灯光、镜头和世界物体管理。\n输入 /brio 打开主窗口。与原版 Brio 共用插件标识，请勿同时启用。",
   "ApplicableVersion": "any",
   "RepoUrl": "https://github.com/Etheirys/Brio",
@@ -19,6 +19,6 @@
   "LoadPriority": 0,
   "IconUrl": "https://raw.githubusercontent.com/Etheirys/Brio/main/Resources/Images/BrioIcon.png",
   "Punchline": "国服集体动作工具，支持角色摆姿、镜头和场景编辑。",
-  "Changelog": "合入国服中文界面，修复外观图标和缺失纹理的显示。",
+  "Changelog": "增加角色、状态和目标特效，支持批量拍摄特效和世界物体缩略图。",
   "AcceptsFeedback": false
 }

@@ -13,6 +13,8 @@ namespace Brio.Services.Models;
 [MessagePackObject(keyAsPropertyName: true)]
 public class WorldObjectDTO
 {
+    public string? ActorVfxTargetName { get; set; }
+
     public unsafe static WorldObjectDTO ToDTO(WorldObjectEntity entity, Vector3 anchor)
     {
         var gameObject = entity.GameBgObject;
@@ -29,9 +31,15 @@ public class WorldObjectDTO
         if(gameObject is BrioPropObject prop)
             dto.PropModel = PropModelDTO.ToDTO(prop.WeaponInfo);
 
-        if(gameObject is StaticVfxObject vfx)
+        if(gameObject is StaticVfxObject vfx && vfx.VFX != null)
         {
             dto.Color = vfx.VFX->Color;
+        }
+
+        if(gameObject is ActorVfxObject actorVfx)
+        {
+            dto.Color = actorVfx.Color;
+            dto.ActorVfxTargetName = actorVfx.TargetName;
         }
 
         if(gameObject is FurnitureObject fur)

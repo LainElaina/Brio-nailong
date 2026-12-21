@@ -23,6 +23,8 @@ public class EnvironmentContainerEntity(IServiceProvider provider) : Entity("env
         AddCapability(ActivatorUtilities.CreateInstance<FestivalCapability>(_serviceProvider, this));
         AddCapability(ActivatorUtilities.CreateInstance<WorldRenderingCapability>(_serviceProvider, this));
 
+        AddCapability(ActivatorUtilities.CreateInstance<BulkVfxCaptureCapability>(_serviceProvider, this));
+        AddCapability(ActivatorUtilities.CreateInstance<BulkThumbnailCapability>(_serviceProvider, this));
         AddCapability(ActivatorUtilities.CreateInstance<DebugEnvironmentCapability>(_serviceProvider, this));
     }
 

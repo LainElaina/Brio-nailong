@@ -247,12 +247,15 @@ public class MainWindow : Window, IDisposable
 
         //
 
-        //if(ImBrio.Button("Open Vivacity Timeline BETA", FontAwesomeIcon.Timeline, new Vector2(-1, 0), centerTest: true))
-        //{
-
-        //}
-
-        //
+        using(ImRaii.Disabled(!_gPoseService.IsGPosing))
+        {
+            float half = (ImGui.GetContentRegionAvail().X - ImGui.GetStyle().ItemSpacing.X) / 2;
+            if(ImBrio.Button("特效拍摄", FontAwesomeIcon.Burst, new Vector2(half, 0), centerTest: true))
+                UIManager.Instance.ToggleBulkVfxCaptureWindow();
+            ImGui.SameLine();
+            if(ImBrio.Button("物体缩略图", FontAwesomeIcon.Camera, new Vector2(half, 0), centerTest: true))
+                UIManager.Instance.ToggleBulkThumbnailWindow();
+        }
 
         using(ImRaii.Disabled(_mCDFService.IsApplyingMCDF))
             FileUIHelpers.DrawProjectPopup(_sceneService, _entityManager, _projectWindow, _autoSaveService, _projectSystem);

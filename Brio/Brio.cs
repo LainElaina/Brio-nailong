@@ -310,6 +310,8 @@ public class Brio(IDalamudPluginInterface pluginInterface) : IAsyncDalamudPlugin
         serviceCollection.AddSingleton<CatalogWindow>();
         serviceCollection.AddSingleton<LightWindow>();
         serviceCollection.AddSingleton<EntitySectionWindow>();
+        serviceCollection.AddSingleton<BulkVfxCaptureWindow>();
+        serviceCollection.AddSingleton<BulkThumbnailWindow>();
         serviceCollection.AddSingleton<TimelineWindow>();
 
 

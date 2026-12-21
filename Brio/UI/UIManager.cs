@@ -40,6 +40,8 @@ public class UIManager : IDisposable
     private readonly CameraWindow _cameraWindow;
     private readonly LightWindow _lightWindow;
     private readonly EntitySectionWindow _entitySectionWindow;
+    private readonly BulkVfxCaptureWindow _bulkVfxCaptureWindow;
+    private readonly BulkThumbnailWindow _bulkThumbnailWindow;
     private readonly TimelineWindow _timelineWindow;
 
     private readonly CatalogWindow _catalogWindow;
@@ -103,6 +105,8 @@ public class UIManager : IDisposable
             MCDFWindow mCDFWindow,
             LightWindow lightWindow,
             EntitySectionWindow entitySectionWindow,
+            BulkVfxCaptureWindow bulkVfxCaptureWindow,
+            BulkThumbnailWindow bulkThumbnailWindow,
             TimelineWindow timelineWindow,
             CatalogWindow furnitureCatalogWindow,
             ReferenceImageService referenceImageService,
@@ -138,6 +142,8 @@ public class UIManager : IDisposable
         _mCDFWindow = mCDFWindow;
         _lightWindow = lightWindow;
         _entitySectionWindow = entitySectionWindow;
+        _bulkVfxCaptureWindow = bulkVfxCaptureWindow;
+        _bulkThumbnailWindow = bulkThumbnailWindow;
         _timelineWindow = timelineWindow;
         _catalogWindow = furnitureCatalogWindow;
         _referenceImageService = referenceImageService;
@@ -168,6 +174,8 @@ public class UIManager : IDisposable
         _windowSystem.AddWindow(_mCDFWindow);
         _windowSystem.AddWindow(_lightWindow);
         _windowSystem.AddWindow(_entitySectionWindow);
+        _windowSystem.AddWindow(_bulkVfxCaptureWindow);
+        _windowSystem.AddWindow(_bulkThumbnailWindow);
         _windowSystem.AddWindow(_timelineWindow);
         _windowSystem.AddWindow(_catalogWindow);
 
@@ -200,6 +208,13 @@ public class UIManager : IDisposable
     {
         _entitySectionWindow.IsOpen = !_entitySectionWindow.IsOpen;
     }
+
+    internal bool VfxCaptureBusy => _bulkVfxCaptureWindow.Busy;
+    internal bool ThumbnailCaptureBusy => _bulkThumbnailWindow.Busy;
+
+    public void ToggleBulkVfxCaptureWindow() => _bulkVfxCaptureWindow.Toggle();
+
+    public void ToggleBulkThumbnailWindow() => _bulkThumbnailWindow.Toggle();
 
     public void ToggleTimelineWindow()
     {
@@ -253,6 +268,12 @@ public class UIManager : IDisposable
 
     private void OnGPoseStateChange(bool newState)
     {
+        if(!newState)
+        {
+            _bulkThumbnailWindow.StopCapture();
+            _bulkVfxCaptureWindow.StopCapture();
+            _hiddenWindows.Clear();
+        }
         if(_configurationService.Configuration.Interface.OpenBrioBehavior == OpenBrioBehavior.OnGPoseEnter)
             _mainWindow.IsOpen = newState;
     }
@@ -336,6 +357,8 @@ public class UIManager : IDisposable
 
     public void Dispose()
     {
+        _bulkThumbnailWindow.StopCapture();
+        _bulkVfxCaptureWindow.StopCapture();
         _gPoseService.OnGPoseStateChange -= OnGPoseStateChange;
         _configurationService.OnConfigurationChanged -= ApplySettings;
         _pluginInterface.UiBuilder.Draw -= DrawUI;

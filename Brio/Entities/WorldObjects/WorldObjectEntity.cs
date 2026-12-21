@@ -31,7 +31,7 @@ public class WorldObjectEntity(IWorldObject worldObject, IServiceProvider provid
     public override FontAwesomeIcon Icon => worldObject.ObjectType switch
     {
         WorldObjectType.BgObject => FontAwesomeIcon.Box,
-        WorldObjectType.StaticVfx => FontAwesomeIcon.Burst,
+        WorldObjectType.StaticVfx or WorldObjectType.ActorVfx or WorldObjectType.StatusVfx or WorldObjectType.TargetVfx => FontAwesomeIcon.Burst,
         WorldObjectType.Prop => FontAwesomeIcon.Cube,
         WorldObjectType.Furniture => FontAwesomeIcon.Chair,
         _ => FontAwesomeIcon.Question

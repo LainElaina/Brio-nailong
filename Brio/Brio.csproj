@@ -9,7 +9,7 @@
 		<ProduceReferenceAssembly>false</ProduceReferenceAssembly>
 		<AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
 		<CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
-		<Version>0.8.1.0</Version>
+		<Version>0.8.2.0</Version>
 		<UseWindowsForms>true</UseWindowsForms>
 	</PropertyGroup>
 

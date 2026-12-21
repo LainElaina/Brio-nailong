@@ -279,6 +279,7 @@ public class SceneService(EntityManager _entityManager, GlamourerService _glamou
 
                     break;
                 case WorldObjectEntity worldObjectEntity:
+                    if(worldObjectEntity.GameBgObject.IsEphemeral) break;
 
                     var worldObjectDto = WorldObjectDTO.ToDTO(worldObjectEntity, anchor);
                     worldObjectDto.ParentFolderId = FolderOf(worldObjectEntity);

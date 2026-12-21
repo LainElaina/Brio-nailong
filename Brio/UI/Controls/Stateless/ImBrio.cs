@@ -419,7 +419,7 @@ public static partial class ImBrio
         return BorderedGameIcon(id, iconTex, description, flags, size);
     }
 
-    private static IDalamudTextureWrap? TryLoadIcon(string? name)
+    internal static IDalamudTextureWrap? TryLoadIcon(string? name)
     {
         if(string.IsNullOrWhiteSpace(name)) return null;
         try

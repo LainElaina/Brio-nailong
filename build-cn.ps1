@@ -28,7 +28,7 @@ try {
         throw 'Manifest mismatch.'
     }
     $null = New-Item -ItemType Directory -Path $Output -Force
-    $file = Join-Path (Resolve-Path $Output).Path "BrioNailong-CN-$version-r2.zip"
+    $file = Join-Path (Resolve-Path $Output).Path "BrioNailong-CN-$version-r3.zip"
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     $webpExe = Join-Path $bin 'tools\libwebp\img2webp.exe'
     $webpHash = 'A99FEDA6C34649A381E37E999D1318C571AD9F3FC7F2624B093B0C92EC56B5B1'
@@ -50,6 +50,8 @@ try {
         foreach ($notice in 'COPYING','PATENTS') {
             $null = [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, "$PSScriptRoot\ThirdParty\libwebp\$notice", "tools/libwebp/$notice")
         }
+        $null = [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, "$PSScriptRoot\Resources\Images\Nailong.png", 'images/icon.png')
+        $null = [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, "$PSScriptRoot\ThirdParty\Nailong\LICENSE.txt", 'ThirdParty/Nailong/LICENSE.txt')
         $files = @('tools/webp/MagicScaler-LICENSE', 'tools/webp/MagicScaler-notices', 'tools/webp/LICENSE', 'tools/webp/third-party-notices', 'tools/libwebp/img2webp.exe', 'Brio.json', 'Brio.deps.json', 'Brio.dll', 'Brio.API.dll')
         foreach ($dep in $deps.targets.($deps.runtimeTarget.name).PSObject.Properties.Value) {
             foreach ($asset in $dep.runtime.PSObject.Properties.Name) {

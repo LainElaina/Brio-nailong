@@ -1,10 +1,14 @@
-# Brio 奶龙版 国服版
+<p align="center">
+  <img src="Resources/Images/Nailong.png" width="128" height="128" alt="Brio 奶龙版图标">
+</p>
+
+<h1 align="center">Brio 奶龙版 · 国服</h1>
 
 **在集体动作里给角色挂特效，把难认的游戏资源路径拍成能翻看、能反查的预览图。**
 
 Brio 奶龙版 是面向《最终幻想 XIV》国服的 [Brio](https://github.com/Etheirys/Brio) 非官方分支。保留角色摆姿、外观、动作时间轴、灯光、相机和场景管理，整合国服适配、中文界面和图标修复。本版支持**按坐骑查动作和骑姿、在两名演员间生成目标特效、批量拍摄 VFX、在线查看场景模型和本地制作缩略图**。其中，VFX 功能由 **Crescent** 原创开发，Brio 奶龙版 负责国服移植与适配。
 
-**0.8.2.2** · Windows x64 · 国服卫月 Dalamud API 15 · 主命令 `/brio`
+**0.8.2.2 R3** · Windows x64 · 国服卫月 Dalamud API 15 · 主命令 `/brio`
 
 [安装与备份](#install) · [查坐骑动作和资源](#lookup) · [给角色挂特效](#bind) · [拍出第一张动图](#first) · [批量拍摄](#batch) · [物体缩略图](#thumb) · [排错与回退](#help) · [源码构建](#build)
 
@@ -29,15 +33,19 @@ Brio 奶龙版 是面向《最终幻想 XIV》国服的 [Brio](https://github.co
 <a id="install"></a>
 ## 安装与备份
 
-### 安装 0.8.2.2 修订包 R2
+### 安装 0.8.2.2 修订包 R3
 
-**R2 加入在线预览，默认关闭。** 窗口仍显示 0.8.2.2。若装过同版本首包，卫月可能不会自动更新，请退出游戏后更换完整的 R2 安装包。可在物体目录的「世界物体」里查找「在线预览 · XIV-preview」确认版本。
+**R3 新增奶龙图标和大笑音效。** 在卫月插件管理器点击打开 Brio，或左键点击主窗口左上角的奶龙图标，都能听到一段约 2 秒的笑声。声音随插件离线加载，连续点击不会叠加。通过命令、快捷键或进入集体动作打开窗口时保持安静。
 
-[下载国服安装包](https://github.com/LainElaina/Brio-nailong/releases/download/v0.8.2.2-r2/BrioNailong-CN-0.8.2.2-r2.zip) · [查看发布说明](https://github.com/LainElaina/Brio-nailong/releases/tag/v0.8.2.2-r2)
+**右键点击奶龙图标可静音或恢复声音**，也可以在 **设置 → 通常 → 点击插件或奶龙图标时播放笑声** 中关闭。开关会保存到本地配置。
+
+窗口仍显示 0.8.2.2。若已安装首包或 R2，卫月可能不会自动更新，请退出游戏后更换完整的 R3 安装包。主窗口左上角出现奶龙图标即为新版。R2 引入的在线预览仍默认关闭。
+
+[下载国服安装包](https://github.com/LainElaina/Brio-nailong/releases/download/v0.8.2.2-r3/BrioNailong-CN-0.8.2.2-r3.zip) · [查看发布说明](https://github.com/LainElaina/Brio-nailong/releases/tag/v0.8.2.2-r3)
 
 可以在国服卫月的第三方插件仓库中添加 [repo.json](https://raw.githubusercontent.com/LainElaina/Brio-nailong/main/repo.json)，保存后核对插件名称和仓库来源。已有原版或开发版时先备份、停用并检查同名冲突。想保留原版安装目录，建议按下文使用独立开发路径。两种方式只选一种。
 
-拿到 `BrioNailong-CN-0.8.2.2-r2.zip` 后，完整解压到单独的固定目录，例如 `D:\FF14 Plugins\BrioNailong\`。如果手里只有源码，请按[源码构建](#build)生成这个 ZIP。GitHub 的 **Code → Download ZIP** 是源码包。升级已有开发版时可保留原目录名和卫月加载路径，退出游戏后完整更换文件。
+拿到 `BrioNailong-CN-0.8.2.2-r3.zip` 后，完整解压到单独的固定目录，例如 `D:\FF14 Plugins\BrioNailong\`。如果手里只有源码，请按[源码构建](#build)生成这个 ZIP。GitHub 的 **Code → Download ZIP** 是源码包。升级已有开发版时可保留原目录名和卫月加载路径，退出游戏后完整更换文件。
 
 解压后检查以下文件是否处在同一层级，其余依赖也要保留。
 
@@ -311,7 +319,7 @@ Set-Location Brio-nailong
 
 - 已经克隆但缺少 `Libs/Brio API` 时，先运行 `git submodule update --init --recursive`。
 - 自定义卫月位置可用 `.\build-cn.ps1 -DalamudHome 'D:\Dalamud\dev'`。传入直接包含 `Dalamud.dll` 的目录。
-- 构建脚本会校验卫月版本、还原锁定的依赖、下载并校验 libwebp 工具。默认成品位于仓库的**上一级目录** `..\release\BrioNailong-CN-0.8.2.2-r2.zip`。解压后回到[安装步骤](#install)。
+- 构建脚本会校验卫月版本、还原锁定的依赖、下载并校验 libwebp 工具。默认成品位于仓库的**上一级目录** `..\release\BrioNailong-CN-0.8.2.2-r3.zip`。解压后回到[安装步骤](#install)。
 - 开发依赖和插件包是两套文件。构建时使用本机卫月，分发包无需附带卫月本体。FFmpeg 为可选外部工具。
 
 ### 离线自检
@@ -325,7 +333,7 @@ if (Test-Path "$localSdk\sdk\10.*") {
     $env:PATH = "$localSdk;$env:PATH"
 }
 $testDir = Join-Path $env:TEMP ("BrioNailong-" + [guid]::NewGuid())
-$checkArgs = @('..\release\BrioNailong-CN-0.8.2.2-r2.zip', $testDir)
+$checkArgs = @('..\release\BrioNailong-CN-0.8.2.2-r3.zip', $testDir)
 $ffmpeg = Get-Command ffmpeg.exe -ErrorAction SilentlyContinue
 if ($ffmpeg) { $checkArgs += $ffmpeg.Source }
 dotnet run -c Release --project Tests/PackageCheck -- @checkArgs
@@ -335,6 +343,8 @@ dotnet run -c Release --project Tests/PackageCheck -- @checkArgs
 
 ## 来源与许可
 
+- 奶龙版图标采用捧腹大笑的奶龙配图，结合相机、Brio 字样和 [DalamudAssets 的卫月标志](https://github.com/goatcorp/DalamudAssets/blob/c5f2538e36773e80c7f82ca123b1cbef8ce7d867/UIRes/logo.png) 制作。感谢卫月社区。角色与标志归各自权利方所有，本项目为非官方分支。
+- 笑声节选自 [GZSID 的桌宠音效](https://github.com/GZSID/-/blob/5cc4e511235521df5f96f1e76cabb0755ef924bf/pet_happy.mp3)，已截短、降低音量并淡出。[来源项目许可](ThirdParty/Nailong/LICENSE.txt)随包附带。
 - [Etheirys/Brio](https://github.com/Etheirys/Brio/tree/6e2f56120c05f461dd62643a9ce635fef9429cbd) 是本项目的基础。感谢原维护者 [Minmoose](https://github.com/Minmoose)、[Asgard](https://github.com/AsgardXIV) 和[所有上游贡献者](https://github.com/Etheirys/Brio/graphs/contributors)。
 - 国服适配合入 [MeowZWR/Brio](https://github.com/MeowZWR/Brio/tree/12d1080d463f9adef39a0f42fa6b122f24a72184)，并补充中文界面、发型、面彩、状态等图标修复。
 - 特效与缩略图功能根据 `BrioVfx-IconFix-1111-1207.7z` 中的程序集反编译、整理和适配。感谢 **Crescent** 开发原版 VFX 功能，并分享高空取景、环境设置、窗口尺寸、模型偏移校正和参考帧采集等实拍建议。移植后的效果仍需结合客户端版本验证。

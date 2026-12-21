@@ -49,6 +49,42 @@ foreach (var icon in new[] { "Head", "UnknownIcon", "IconBorder", "StatusEffect"
     Check(png.Width > 0 && png.Height > 0, icon);
 }
 if (asm.GetName().Version!.Build == 1) return;
+if (args[0].EndsWith("-r3.zip", StringComparison.OrdinalIgnoreCase) ||
+    asm.GetType("Brio.Services.NailongLaugh") != null)
+{
+    Check(manifest.GetProperty("IconUrl").GetString() == "https://raw.githubusercontent.com/LainElaina/Brio-nailong/main/Resources/Images/Nailong.png",
+        "Nailong plugin icon URL");
+    using var large = new Bitmap(Path.Combine(bin, "images", "icon.png"));
+    using var imageStream = asm.GetManifestResourceStream("Brio.Resources.Embedded.Images.Nailong.png")!;
+    using var small = new Bitmap(imageStream);
+    Check(large.Width == 256 && large.Height == 256 && small.Width == 64 && small.Height == 64, "launcher and embedded icons");
+    using var sound = asm.GetManifestResourceStream("Brio.Resources.Embedded.Sounds.NailongLaugh.wav")!;
+    using var player = new System.Media.SoundPlayer(sound);
+    player.Load();
+    Check(player.IsLoadCompleted && sound.Length == 108044 && File.Exists(Path.Combine(bin, "ThirdParty/Nailong/LICENSE.txt")),
+        "offline 2.25s PCM laugh and source notice");
+    var settings = Activator.CreateInstance(asm.GetType("Brio.Config.InterfaceConfiguration", true)!)!;
+    Check((bool)settings.GetType().GetProperty("PlayNailongLaugh")!.GetValue(settings)!, "click sound enabled by default");
+    var laughType = asm.GetType("Brio.Services.NailongLaugh", true)!;
+    using var laugh = (IDisposable)Activator.CreateInstance(laughType)!;
+    var play = laughType.GetMethod("Play")!.CreateDelegate<Action<bool>>(laugh);
+    var active = laughType.GetField("_playing", BindingFlags.NonPublic | BindingFlags.Instance)!;
+    play(false);
+    Check(active.GetValue(laugh) == null, "muted click does not start audio");
+    if (args.Contains("--play-laugh"))
+    {
+        var timer = System.Diagnostics.Stopwatch.StartNew();
+        play(true);
+        var first = active.GetValue(laugh);
+        play(true);
+        Check(first != null && ReferenceEquals(first, active.GetValue(laugh)), "rapid clicks share one playback");
+        Check(SpinWait.SpinUntil(() => active.GetValue(laugh) == null, 6000) && timer.ElapsedMilliseconds >= 2000,
+            "Windows playback completed and released the player");
+    }
+    laugh.Dispose();
+    play(true);
+    Check(active.GetValue(laugh) == null, "unloaded plugin cannot start audio");
+}
 if (asm.GetName().Version! >= new Version(0, 8, 2, 1))
 {
     using var data = asm.GetManifestResourceStream("Brio.Resources.Embedded.Data.WorldObjectPaths.json.gz")!;

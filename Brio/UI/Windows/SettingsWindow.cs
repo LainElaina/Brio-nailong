@@ -233,6 +233,13 @@ public class SettingsWindow : Window
 
     private void DrawGeneralSettings()
     {
+        bool laugh = _configurationService.Configuration.Interface.PlayNailongLaugh;
+        if(ImGui.Checkbox("点击插件或奶龙图标时播放笑声", ref laugh))
+        {
+            _configurationService.Configuration.Interface.PlayNailongLaugh = laugh;
+            _configurationService.ApplyChange();
+        }
+
         bool censorActorNames = _configurationService.Configuration.Interface.CensorActorNames;
         if(ImGui.Checkbox("在 Brio 中隐藏角色名称", ref censorActorNames))
         {

@@ -35,6 +35,7 @@ public class MainWindow : Window, IDisposable
     private readonly MCDFService _mCDFService;
     private readonly EntitySectionWindow _entitySectionWindow;
     private readonly ProjectSystem _projectSystem;
+    private readonly NailongLaugh _laugh = new();
 
     private float MaxHeight => (1050 * ImGuiHelpers.GlobalScale);
 
@@ -206,12 +207,37 @@ public class MainWindow : Window, IDisposable
         }
     }
 
+    internal void PlayNailongLaugh() => _laugh.Play(_configurationService.Configuration.Interface.PlayNailongLaugh);
+
+    private void DrawNailongButton()
+    {
+        var icon = ImBrio.TryLoadIcon("Images.Nailong.png");
+        if(icon == null) return;
+
+        var settings = _configurationService.Configuration.Interface;
+        var side = ImGui.GetFrameHeight();
+        using(ImRaii.PushId("nailong_laugh"))
+        using(ImRaii.PushStyle(ImGuiStyleVar.FramePadding, Vector2.Zero))
+        {
+            if(ImGui.ImageButton(icon.Handle, new Vector2(side)))
+                PlayNailongLaugh();
+        }
+        if(ImGui.IsItemClicked(ImGuiMouseButton.Right))
+        {
+            settings.PlayNailongLaugh = !settings.PlayNailongLaugh;
+            _configurationService.ApplyChange();
+        }
+        if(ImGui.IsItemHovered())
+            ImGui.SetTooltip(settings.PlayNailongLaugh ? "左键播放奶龙大笑，右键静音" : "奶龙已静音，右键开启笑声");
+        ImGui.SameLine();
+    }
+
     private void DrawHeaderButtons()
     {
+        DrawNailongButton();
         float buttonWidths = 25;
-        float line1FinalWidth = ImBrio.GetRemainingWidth() - (((buttonWidths * 2) * ImGuiHelpers.GlobalScale) + (ImGui.GetStyle().ItemSpacing.X * 2) + ImGui.GetStyle().WindowBorderSize);
-
-        float line1Width = (line1FinalWidth / 2) - 3;
+        float line1Width = MathF.Floor((ImBrio.GetRemainingWidth() - buttonWidths * 2 * ImGuiHelpers.GlobalScale
+            - ImGui.GetStyle().ItemSpacing.X * 3) / 2);
 
         using(ImRaii.Disabled(_gPoseService.IsGPosing == false))
         {
@@ -263,6 +289,7 @@ public class MainWindow : Window, IDisposable
 
     public void Dispose()
     {
+        _laugh.Dispose();
         GC.SuppressFinalize(this);
     }
 }

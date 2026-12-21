@@ -17,8 +17,8 @@
   "LoadSync": false,
   "CanUnloadAsync": false,
   "LoadPriority": 0,
-  "IconUrl": "https://raw.githubusercontent.com/LainElaina/Brio-nailong/main/Resources/Images/BrioIcon.png",
+  "IconUrl": "https://raw.githubusercontent.com/LainElaina/Brio-nailong/main/Resources/Images/Nailong.png",
   "Punchline": "国服集体动作工具，支持角色摆姿、镜头和场景编辑。",
-  "Changelog": "新增坐骑动画面板、原生骑姿与通用动作检索。目标特效可以分别指定施放者和接收者。世界物体目录可选用 XIV-preview 在线预览与国服物品图标。",
+  "Changelog": "R3 更换奶龙版图标。在卫月中点击打开插件或左键点击主窗口奶龙图标可播放笑声，右键点击图标可静音。保留坐骑动画、双角色目标特效和可选的在线预览。",
   "AcceptsFeedback": false
 }

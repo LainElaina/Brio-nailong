@@ -50,7 +50,7 @@ try {
         foreach ($notice in 'COPYING','PATENTS') {
             $null = [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, "$PSScriptRoot\ThirdParty\libwebp\$notice", "tools/libwebp/$notice")
         }
-        $files = @('tools/libwebp/img2webp.exe', 'Brio.json', 'Brio.deps.json', 'Brio.dll', 'Brio.API.dll')
+        $files = @('tools/webp/MagicScaler-LICENSE', 'tools/webp/MagicScaler-notices', 'tools/webp/LICENSE', 'tools/webp/third-party-notices', 'tools/libwebp/img2webp.exe', 'Brio.json', 'Brio.deps.json', 'Brio.dll', 'Brio.API.dll')
         foreach ($dep in $deps.targets.($deps.runtimeTarget.name).PSObject.Properties.Value) {
             foreach ($asset in $dep.runtime.PSObject.Properties.Name) {
                 if ($asset) { $files += [IO.Path]::GetFileName($asset) }

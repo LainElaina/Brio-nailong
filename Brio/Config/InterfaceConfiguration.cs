@@ -6,6 +6,7 @@ public class InterfaceConfiguration
     public bool ShowInGPose { get; set; } = true;
     public bool ShowInCutscene { get; set; } = false;
     public bool ShowWhenUIHidden { get; set; } = false;
+    public bool OnlineModelPreviews { get; set; }
     public bool CensorActorNames { get; set; } = true;
 
     // Transform Movement Speed

@@ -105,6 +105,44 @@ if (asm.GetName().Version! >= new Version(0, 8, 2, 1))
     var filtered = pathType.GetMethod("LoadForClient")!.Invoke(null,
         [clientData, Activator.CreateInstance(storeType), Activator.CreateInstance(storeType), unavailable])!;
     Check(legacy.Count == 209 && legacy.IsSubsetOf(known) && !legacy.Overlaps(missing), "only unmatched legacy paths need client validation");
+    if (nailong)
+    {
+        var previews = asm.GetType("Brio.Services.ModelPreviewService", true)!;
+        var resolver = new AssemblyDependencyResolver(Path.Combine(bin, "Brio.dll"));
+        AssemblyLoadContext.Default.ResolvingUnmanagedDll += (_, name) =>
+            resolver.ResolveUnmanagedDllToPath(name) is string lib ? System.Runtime.InteropServices.NativeLibrary.Load(lib) : 0;
+        var decode = previews.GetMethod("Decode")!.CreateDelegate<Func<byte[], byte[]>>();
+        byte[] pixel = Convert.FromBase64String("UklGRiIAAABXRUJQVlA4IBYAAAAwAQCdASoBAAEADsD+JaQAA3AAAAAA");
+        Check(decode(pixel).AsSpan(0, 8).SequenceEqual(new byte[] {137, 80, 78, 71, 13, 10, 26, 10}), "decode WebP with packaged native library");
+        try { decode(new byte[12]); throw new Exception("invalid image accepted"); }
+        catch (InvalidDataException) { Check(true, "reject invalid preview"); }
+        var address = previews.GetMethod("Address")!.CreateDelegate<Func<string, bool, string?>>();
+        var all = known.Except(legacy).Where(p => p.EndsWith(".mdl")).ToArray();
+        var model = Enum.Parse(asm.GetType("Brio.Resources.Extra.PathKind", true)!, "Model");
+        var getPaths = pathType.GetMethod("GetPathsByFileName")!;
+        var names = all.CountBy(p => Path.GetFileNameWithoutExtension(p)).ToDictionary();
+        var urls = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        int duplicates = 0;
+        foreach (string path in all)
+        {
+            var collisions = (IReadOnlyList<string>)getPaths.Invoke(filtered, [model, path])!;
+            if (collisions.Count != names[Path.GetFileNameWithoutExtension(path)]) throw new InvalidDataException(path);
+            bool duplicate = collisions.Count > 1;
+            string? url = address(path, duplicate);
+            if (path.StartsWith("chara/"))
+            {
+                if (url != null) throw new InvalidDataException(path);
+                continue;
+            }
+            if (duplicate) duplicates++;
+            if (url == null || !urls.Add(url)) throw new InvalidDataException(path);
+        }
+        Check(urls.Count == 127261 && duplicates == 22922, "unique scene URLs including 22922 paths with repeated names");
+        Check(urls.Contains("https://xiv-preview.top/img/prev/m~bg~ex1~01_roc_r2~dun~r2d1~bgplate~0098.webp")
+            && urls.Contains("https://xiv-preview.top/img/aqa_c1_m0005_0a.webp"), "XIV-preview path formats");
+        Check(new[] { "bg/../file.mdl", "bg/file?x.mdl", "vfx/test.avfx", "https://example.org/file.mdl" }
+            .All(path => address(path, false) == null && address(path, true) == null), "reject non-model and unsafe paths");
+    }
     foreach (var (name, count) in new[] { ("Models", 149618), ("Vfx", 52961), ("SharedGroups", 7788) })
     {
         var index = pathType.GetProperty(name)!.GetValue(filtered)!;

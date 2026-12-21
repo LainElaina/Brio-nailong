@@ -33,6 +33,8 @@ public class CatalogWindow : Window, IDisposable
     private readonly ConfigurationService _configurationService;
     private readonly QuickAccessService _quickAccess;
 
+    private readonly ModelPreviewService _previews;
+    private bool PreviewEnabled => _configurationService.Configuration.Interface.OnlineModelPreviews;
     private string _spawnPath = string.Empty;
     private int categorySelection = 0;
 
@@ -97,7 +99,7 @@ public class CatalogWindow : Window, IDisposable
     private string _metaLastExport = string.Empty;
     private IWorldObject? _metaPreview;
 
-    public CatalogWindow(GPoseService gPoseService, WorldObjectService worldObjectService, ConfigurationService configurationService, QuickAccessService quickAccess, PathMetadataService pathMetadata, IClientState clientState) : base($"{Brio.Name} - 目录###brio_furniture_catalog_window")
+    public CatalogWindow(GPoseService gPoseService, WorldObjectService worldObjectService, ConfigurationService configurationService, QuickAccessService quickAccess, PathMetadataService pathMetadata, IClientState clientState, ITextureProvider textures) : base($"{Brio.Name} - 目录###brio_furniture_catalog_window")
     {
         Namespace = "brio_furniture_catalog_namespace";
 
@@ -107,6 +109,7 @@ public class CatalogWindow : Window, IDisposable
         _quickAccess = quickAccess;
         _pathMetadata = pathMetadata;
         _clientState = clientState;
+        _previews = new(textures);
 
         this.AllowBackgroundBlur = false;
 
@@ -738,7 +741,15 @@ public class CatalogWindow : Window, IDisposable
         if(ImBrio.MultiComboBox("###model_asset", _modelAssetOptions, ref _selectedModelAssets, third, "全部资产类型"))
             ApplyModelFilter();
 
-        ImGui.TextUnformatted($"{_filteredModels.Count:N0} of {_allModels.Count:N0} items");
+        bool online = PreviewEnabled;
+        if(ImGui.Checkbox("在线预览 · XIV-preview", ref online))
+        {
+            _configurationService.Configuration.Interface.OnlineModelPreviews = online;
+            _configurationService.Save();
+        }
+        ImBrio.AttachToolTip("实验功能。悬停时向 xiv-preview.top 请求场景模型图片，最多缓存 32 张。部分模型可能缺图或与站点修正图不同。装备使用国服物品图标。");
+        ImGui.SameLine();
+        ImGui.TextDisabled($"{_filteredModels.Count:N0} / {_allModels.Count:N0}");
     }
     private void DrawVfxFilters()
     {
@@ -799,7 +810,7 @@ public class CatalogWindow : Window, IDisposable
                     Spawn(kind, model.Path, name, 0);
 
                 if(ImGui.IsItemHovered())
-                    ImBrio.AttachToolTip(metadata is not null ? $"{metadata.Name}{ImBrio.TooltipSeparator}{model.Path}" : $"{model.DisplayName}{ImBrio.TooltipSeparator}{model.Path}");
+                    DrawPathTooltip(kind, metadata?.Name ?? model.DisplayName, model.Path);
 
                 IconRightClick($"###rightclick_{key}", kind, model.Path, name, 0);
             }
@@ -938,12 +949,35 @@ public class CatalogWindow : Window, IDisposable
     // UI shit (TODO)
     // I want to move some of this out of here, but I want to get the Favorite/QA stuff in a better place then just here
 
+    private void DrawPathTooltip(ObjectPathKind kind, string name, string path)
+    {
+        if(kind != ObjectPathKind.Model || !PreviewEnabled)
+        {
+            ImBrio.AttachToolTip($"{name}{ImBrio.TooltipSeparator}{path}");
+            return;
+        }
+        using var tooltip = ImRaii.Tooltip();
+        ImGui.TextUnformatted(name);
+        ImGui.TextUnformatted(path);
+        var image = _previews.Hover(_pathMetadata.PathDatabase, path, ImGui.GetFrameCount(), out var status);
+        if(image != null)
+        {
+            var size = 300f * ImGuiHelpers.GlobalScale / Math.Max(image.Width, image.Height);
+            ImGui.Image(image.Handle, new Vector2(image.Width * size, image.Height * size));
+        }
+        ImGui.TextDisabled(status);
+    }
+
     private void DrawGameIcon(string key, uint iconId, string name, string path, ObjectPathKind kind, float iconSize)
     {
         bool clicked;
         using(ImRaii.Group())
         {
-            clicked = ImBrio.BorderedGameIcon(key, iconId, "Images.UnknownIcon.png", size: new Vector2(iconSize));
+            var preview = kind == ObjectPathKind.Model && PreviewEnabled ? _previews.Cached(path) : null;
+            if(kind == ObjectPathKind.Model && PreviewEnabled && iconId == 0) iconId = _previews.LocalIcon(path);
+            clicked = preview == null
+                ? ImBrio.BorderedGameIcon(key, iconId, "Images.UnknownIcon.png", size: new Vector2(iconSize))
+                : ImBrio.BorderedGameIcon(key, preview, size: new Vector2(iconSize));
 
             float tileW = ImGui.GetItemRectSize().X;
             float starW = ImGui.GetTextLineHeight();
@@ -956,7 +990,7 @@ public class CatalogWindow : Window, IDisposable
         }
 
         if(ImGui.IsItemHovered())
-            ImBrio.AttachToolTip($"{name}{ImBrio.TooltipSeparator}{path}");
+            DrawPathTooltip(kind, name, path);
 
         if(clicked)
             Spawn(kind, path, name, iconId);
@@ -1216,6 +1250,7 @@ public class CatalogWindow : Window, IDisposable
     public void Dispose()
     {
         _gPoseService.OnGPoseStateChange -= OnGPoseStateChange;
+        _previews.Dispose();
     }
 }
 

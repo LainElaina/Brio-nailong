@@ -93,6 +93,15 @@
         "resolved": "5.15.1",
         "contentHash": "3ikk0zIOaLm2n3nZRQpW3xaRQ2cq/TOOEApNUjYXolqbyvCrZVGXhdQulcssNUbo0AMQ81l+cf7OfqRceeRBcg=="
       },
+      "PhotoSauce.NativeCodecs.Libwebp": {
+        "type": "Direct",
+        "requested": "[1.6.0-preview1, )",
+        "resolved": "1.6.0-preview1",
+        "contentHash": "2cGgM7u5nL77SWkPbCth3escoNA/UMUxvJe3m9JYZgUkh+1MxX+Bk0vmttJUVHlruaFKuqHeScvWrLhzGuGcQg==",
+        "dependencies": {
+          "PhotoSauce.MagicScaler": "[0.15.0]"
+        }
+      },
       "SharpYaml": {
         "type": "Direct",
         "requested": "[3.11.0, )",
@@ -139,6 +148,11 @@
         "type": "Transitive",
         "resolved": "17.11.4",
         "contentHash": "mudqUHhNpeqIdJoUx2YDWZO/I9uEDYVowan89R6wsomfnUJQk6HteoQTlNjZDixhT2B4IXMkMtgZtoceIjLRmA=="
+      },
+      "PhotoSauce.MagicScaler": {
+        "type": "Transitive",
+        "resolved": "0.15.0",
+        "contentHash": "ajPOdS5wGIZrHGT0NHvmmrQ7sJb0Vp+Ex3JauD7Ru+U+F+N7tTYRVDcvXW2ER56MLzC+VSqK3KjRn4Sntkf3vA=="
       },
       "Sylvan.Data.Csv": {
         "type": "Transitive",

@@ -19,6 +19,6 @@
   "LoadPriority": 0,
   "IconUrl": "https://raw.githubusercontent.com/LainElaina/Brio-nailong/main/Resources/Images/BrioIcon.png",
   "Punchline": "国服集体动作工具，支持角色摆姿、镜头和场景编辑。",
-  "Changelog": "新增坐骑动画面板、原生骑姿与通用动作检索。目标特效可以分别指定施放者和接收者。",
+  "Changelog": "新增坐骑动画面板、原生骑姿与通用动作检索。目标特效可以分别指定施放者和接收者。世界物体目录可选用 XIV-preview 在线预览与国服物品图标。",
   "AcceptsFeedback": false
 }

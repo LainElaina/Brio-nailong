@@ -24,7 +24,7 @@ public class BoneIKEditor
         using(ImRaii.PushFont(UiBuilder.IconFont))
             if(ImGui.Button($"{FontAwesomeIcon.BreadSlice.ToIconString()}###clear_ik", new Vector2(-1, 26)))
                 posing?.SkeletonPosing.ResetIK();
-        ImBrio.AttachToolTip($"Bake IK Changes{(!posing?.SkeletonPosing.PoseInfo.HasIKStacks ?? false ? ".\n\nAfter enabling IK & have made a change with IK use this to...\nBake('Lock in') all IK changes into the pose using this button." : "")}");
+        ImBrio.AttachToolTip($"固化 IK 更改{(!posing?.SkeletonPosing.PoseInfo.HasIKStacks ?? false ? "。\n\n启用 IK 并用 IK 做出更改后，使用此按钮将…\n所有 IK 更改固化（锁定）到姿态中。" : "")}");
 
         var center = ImGui.GetItemRectMin() + (ImGui.GetItemRectSize() / 2);
         var radius = MathF.Ceiling(ImGui.GetTextLineHeight() * 0.9f);
@@ -39,20 +39,20 @@ public class BoneIKEditor
             ImGui.GetWindowDrawList().AddLine(lineStart, lineEnd, 0x400000FF, thickness);
         }
 
-        if(ImGui.Checkbox("Enabled", ref ik.Enabled))
+        if(ImGui.Checkbox("启用", ref ik.Enabled))
         {
             didChange |= true;
         }
 
         using(ImRaii.Disabled(!ik.Enabled))
         {
-            if(ImGui.Checkbox("Enforce Constraints", ref ik.EnforceConstraints))
+            if(ImGui.Checkbox("强制约束", ref ik.EnforceConstraints))
             {
                 didChange |= true;
             }
 
-            string solverType = ik.SolverOptions.Match(_ => "CCD", _ => "Two Joint");
-            using(var combo = ImRaii.Combo("Solver", solverType))
+            string solverType = ik.SolverOptions.Match(_ => "CCD", _ => "双关节");
+            using(var combo = ImRaii.Combo("解算器", solverType))
             {
                 if(combo.Success)
                 {
@@ -64,7 +64,7 @@ public class BoneIKEditor
 
                     if(BoneIKInfo.CanUseJoint(poseInfo.Name))
                     {
-                        if(ImGui.Selectable("Two Joint"))
+                        if(ImGui.Selectable("双关节"))
                         {
                             ik.SolverOptions = BoneIKInfo.CalculateDefault(poseInfo.Name, true).SolverOptions;
                             didChange |= true;
@@ -76,13 +76,13 @@ public class BoneIKEditor
             ik.SolverOptions.Switch(
                 ccd =>
                 {
-                    if(ImGui.SliderInt("Depth", ref ccd.Depth, 1, 20))
+                    if(ImGui.SliderInt("深度", ref ccd.Depth, 1, 20))
                     {
                         ik.SolverOptions = ccd;
                         didChange |= true;
                     }
 
-                    if(ImGui.SliderInt("Iterations", ref ccd.Iterations, 1, 20))
+                    if(ImGui.SliderInt("迭代", ref ccd.Iterations, 1, 20))
                     {
                         ik.SolverOptions = ccd;
                         didChange |= true;

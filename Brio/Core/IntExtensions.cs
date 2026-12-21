@@ -4,6 +4,32 @@ namespace Brio.Core;
 
 public static class IntExtensions
 {
+    private static bool UseChineseNamingScheme() => ClientRegionHelper.IsChineseClient();
+
+    private static string ToBrioNameChinese(int i)
+    {
+        if(i < 0 || i >= 260) return string.Empty;
+
+        char prefix = (char)('A' + (i / 10));
+        string numberPart = (i % 10) switch
+        {
+            0 => "zero",
+            1 => "one",
+            2 => "two",
+            3 => "three",
+            4 => "four",
+            5 => "five",
+            6 => "six",
+            7 => "seven",
+            8 => "eight",
+            9 => "nine",
+            _ => ""
+        };
+
+        string name = $"{prefix}{numberPart}";
+        return name.Length > 6 ? name[..6] : name;
+    }
+
     public static string ToWords(this int number, string separator = " ")
     {
         string[] ones = { "", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen" };
@@ -47,7 +73,7 @@ public static class IntExtensions
         return result.ToString();
     }
 
-    public static string ToBrioName(this int i)
+    private static string ToBrioNameInternational(int i)
     {
         string result = ToWords(i, " ");
 
@@ -57,12 +83,18 @@ public static class IntExtensions
         return result;
     }
 
+    public static string ToBrioName(this int i)
+    {
+        return UseChineseNamingScheme() ? ToBrioNameChinese(i) : ToBrioNameInternational(i);
+    }
+
     public static string ToName(this int i)
     {
-        return ToWords(i, " ");
+        return UseChineseNamingScheme() ? ToBrioNameChinese(i) : ToWords(i, " ");
     }
+
     public static string ToName(this ulong i)
     {
-        return ToWords((int)i, " ");
+        return ((int)i).ToName();
     }
 }

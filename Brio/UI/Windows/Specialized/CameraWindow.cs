@@ -23,7 +23,7 @@ public class CameraWindow : Window, IDisposable
     private readonly CutsceneManager _cutsceneManager;
     private readonly ConfigurationService _configService;
 
-    public CameraWindow(EntityManager entityManager, GPoseService gPoseService, CutsceneManager cutsceneManager, ConfigurationService configService, VirtualCameraManager virtualCameraService) : base($"{Brio.Name} - CAMERA###brio_camera_window")
+    public CameraWindow(EntityManager entityManager, GPoseService gPoseService, CutsceneManager cutsceneManager, ConfigurationService configService, VirtualCameraManager virtualCameraService) : base($"{Brio.Name} - 相机###brio_camera_window")
     {
         Namespace = "brio_camera_namespace";
 
@@ -51,7 +51,7 @@ public class CameraWindow : Window, IDisposable
 
         ImBrio.VerticalPadding(2);
 
-        ImGui.Text("Select Camera to Edit:");
+        ImGui.Text("选择相机进行编辑：");
         ImBrio.CenterNextElementWithPadding(15);
         using(ImRaii.Disabled(_virtualCameraService.CamerasCount == 0))
             if(ImGui.BeginCombo("###setCamera"u8, $"{_virtualCameraService.SelectedCameraEntity?.FriendlyName}"))
@@ -68,7 +68,7 @@ public class CameraWindow : Window, IDisposable
                 ImGui.EndCombo();
             }
 
-        ImBrio.AttachToolTip("Current Camera");
+        ImBrio.AttachToolTip("当前相机");
 
 
         if(_virtualCameraService.SelectedCameraEntity is null || _virtualCameraService.SelectedCameraEntity.IsAttached == false)
@@ -78,7 +78,7 @@ public class CameraWindow : Window, IDisposable
                 : null;
         }
 
-        ImBrio.SeparatorText($"Camera - [{_virtualCameraService.SelectedCameraEntity?.FriendlyName}]");
+        ImBrio.SeparatorText($"相机 - [{_virtualCameraService.SelectedCameraEntity?.FriendlyName}]");
 
         //
         // Hedder

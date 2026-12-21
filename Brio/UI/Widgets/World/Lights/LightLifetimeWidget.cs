@@ -8,33 +8,33 @@ namespace Brio.UI.Widgets.World.Lights;
 
 public class LightLifetimeWidget(LightLifetimeCapability lightLifetimeCapability) : Widget<LightLifetimeCapability>(lightLifetimeCapability)
 {
-    public override string HeaderName => "Lifetime";
+    public override string HeaderName => "生命周期";
     public override WidgetFlags Flags => WidgetFlags.DrawPopup | WidgetFlags.DrawQuickIcons;
 
     public override void DrawQuickIcons()
     {
-        if(ImBrio.FontIconButton("lifetimewidget_clone", FontAwesomeIcon.Clone, "Clone Light", Capability.CanClone))
+        if(ImBrio.FontIconButton("lifetimewidget_clone", FontAwesomeIcon.Clone, "克隆灯光", Capability.CanClone))
         {
             Capability.Clone();
         }
 
         ImGui.SameLine();
 
-        if(ImBrio.FontIconButton("lifetimewidget_move_to_camera", FontAwesomeIcon.CaretSquareDown, "Move to Camera"))
+        if(ImBrio.FontIconButton("lifetimewidget_move_to_camera", FontAwesomeIcon.CaretSquareDown, "移动到相机"))
         {
             Capability.MoveToCamera();
         }
 
         ImBrio.VerticalSeparator(24, 1);
 
-        if(ImBrio.HoldButton("lifetimewidget_destroy", "", FontAwesomeIcon.Trash, 1f, new(40, 0), centerTest: true, tooltip: "[HOLD TO DESTROY]", onlyIcon: true))
+        if(ImBrio.HoldButton("lifetimewidget_destroy", "", FontAwesomeIcon.Trash, 1f, new(40, 0), centerTest: true, tooltip: "[长按销毁]", onlyIcon: true))
         {
             Capability.Destroy();
         }
 
         ImBrio.VerticalSeparator(24, 1);
 
-        if(ImBrio.FontIconButton("lifetimewidget_rename", FontAwesomeIcon.Signature, "Rename Light"))
+        if(ImBrio.FontIconButton("lifetimewidget_rename", FontAwesomeIcon.Signature, "重命名灯光"))
         {
             ModalManager.Instance.OpenRenameModal(Capability.Entity);
         }
@@ -42,7 +42,7 @@ public class LightLifetimeWidget(LightLifetimeCapability lightLifetimeCapability
 
     public override void DrawPopup()
     {
-        if(ImGui.MenuItem($"Rename {Capability.Entity.FriendlyName}###lightlifetime_rename"))
+        if(ImGui.MenuItem($"重命名 {Capability.Entity.FriendlyName}###actorlifetime_rename"))
         {
             ImGui.CloseCurrentPopup();
 
@@ -51,13 +51,13 @@ public class LightLifetimeWidget(LightLifetimeCapability lightLifetimeCapability
 
         if(Capability.CanClone)
         {
-            if(ImGui.MenuItem("Clone###lightlifetime_clone"))
+            if(ImGui.MenuItem("克隆###lightlifetime_clone"))
             {
                 Capability.Clone();
             }
         }
 
-        if(ImGui.MenuItem("Move to Camera###lightlifetime_move_to_camera"))
+        if(ImGui.MenuItem("移动到相机###lightlifetime_move_to_camera"))
         {
             Capability.MoveToCamera();
         }
@@ -68,7 +68,7 @@ public class LightLifetimeWidget(LightLifetimeCapability lightLifetimeCapability
             Capability.GameLight.ToggleLight();
         }
 
-        if(ImGui.MenuItem("Open Light Window###lightlifetime_lightwindow"))
+        if(ImGui.MenuItem("打开灯光窗口###lightlifetime_lightwindow"))
         {
             Capability.OpenLightWindow();
         }
@@ -77,9 +77,9 @@ public class LightLifetimeWidget(LightLifetimeCapability lightLifetimeCapability
         {
             ImGui.Separator();
 
-            if(ImGui.BeginMenu("Destroy###lightlifetime_destroy"))
+            if(ImGui.BeginMenu("销毁###lightlifetime_destroy"))
             {
-                if(ImGui.MenuItem("Confirm Destruction###lightlifetime_destroy_confirm"))
+                if(ImGui.MenuItem("克隆###actorlifetime_clone"))
                 {
                     Capability.Destroy();
                 }

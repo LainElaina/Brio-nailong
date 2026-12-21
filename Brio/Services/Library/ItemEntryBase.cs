@@ -99,15 +99,15 @@ public abstract class ItemEntryBase : EntryBase
         ImGui.Spacing();
 
         if(!string.IsNullOrEmpty(this.Author))
-            ImGui.Text($"Author: {this.Author}");
+            ImGui.Text($"作者：{this.Author}");
 
         if(!string.IsNullOrEmpty(this.Version))
-            ImGui.Text($"Version: {this.Version}");
+            ImGui.Text($"版本：{this.Version}");
 
         ImGui.Spacing();
         ImGui.Spacing();
 
-        ImGui.Text("Tags:");
+        ImGui.Text("标签：");
         ImGui.SameLine();
         DrawTags(window);
     }
@@ -153,13 +153,13 @@ public abstract class ItemEntryBase : EntryBase
 
         if(_contextSource != null && ImGui.BeginPopup("tag_context_menu"))
         {
-            if(ImGui.MenuItem("Rename"))
+            if(ImGui.MenuItem("重命名"))
             {
                 _tagName = _contextSource.Name;
                 _tagAction = TagAction.Rename;
                 openTagNamePopup = true;
             }
-            if(ImGui.MenuItem("Delete"))
+            if(ImGui.MenuItem("删除"))
             {
                 RemoveTag(_contextSource.Name);
             }
@@ -219,7 +219,7 @@ public abstract class ItemEntryBase : EntryBase
         }
 
         if(ImGui.IsItemHovered())
-            ImGui.SetTooltip(isFavorite ? "Remove from favorites" : "Add to favorites");
+            ImGui.SetTooltip(isFavorite ? "从收藏移除" : "添加到收藏");
 
         ImGui.SameLine();
 
@@ -230,7 +230,7 @@ public abstract class ItemEntryBase : EntryBase
             OpenEditDetails();
 
         if(ImGui.IsItemHovered())
-            ImGui.SetTooltip("Edit Properties");
+            ImGui.SetTooltip("编辑属性");
 
         ImGui.SameLine();
     }

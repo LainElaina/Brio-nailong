@@ -34,7 +34,7 @@ public class CustomizeEditor()
         {
             if(customizeGroup.Success)
             {
-                ImBrio.SeparatorText("Model");
+                ImBrio.SeparatorText("模型");
 
                 ImBrio.VerticalPadding(5);
 
@@ -45,7 +45,7 @@ public class CustomizeEditor()
 
                 if(_capability.IsHuman)
                 {
-                    ImBrio.SeparatorText("Race");
+                    ImBrio.SeparatorText("种族");
 
                     didChange |= DrawRaceSelector(ref currentAppearance.Customize);
 
@@ -54,7 +54,7 @@ public class CustomizeEditor()
                 }
                 else
                 {
-                    if(ImGui.Button("Make Human"))
+                    if(ImGui.Button("设为人类"))
                         _ = _capability.MakeHuman();
                 }
 
@@ -103,7 +103,7 @@ public class CustomizeEditor()
                     break;
 
                 case CustomizeIndex.EyeShape:
-                    ImBrio.SeparatorText("Eyes");
+                    ImBrio.SeparatorText("眼睛");
                     didChange |= DrawEyeSelector(ref appearance.Customize);
                     break;
 
@@ -113,7 +113,7 @@ public class CustomizeEditor()
                     break;
 
                 case CustomizeIndex.HairStyle:
-                    ImBrio.SeparatorText("Hair Style");
+                    ImBrio.SeparatorText("发型");
                     didChange |= DrawHairSelect(ref appearance.Customize, menu, menu.Title);
                     break;
 
@@ -123,7 +123,7 @@ public class CustomizeEditor()
                     break;
 
                 case CustomizeIndex.LipStyle:
-                    ImBrio.SeparatorText("Mouth");
+                    ImBrio.SeparatorText("嘴巴");
                     didChange |= DrawMouth(ref appearance.Customize, menu.Title, hasLipColor);
                     break;
 
@@ -135,7 +135,7 @@ public class CustomizeEditor()
                     break;
 
                 case CustomizeIndex.Facepaint:
-                    ImBrio.SeparatorText("Face Paint");
+                    ImBrio.SeparatorText("彩绘");
                     didChange |= DrawFacePaintSelect(ref appearance.Customize, menu, menu.Title);
                     break;
 
@@ -149,7 +149,7 @@ public class CustomizeEditor()
                     {
                         if(colorMenu != null)
                         {
-                            ImBrio.SeparatorText("Features");
+                            ImBrio.SeparatorText("特征");
                             didChange |= DrawFeatureSelect(ref appearance.Customize, menu, colorMenu);
                             featuresDone = true;
                         }
@@ -186,7 +186,7 @@ public class CustomizeEditor()
 
         float width = MaxItemWidth / 2f;
 
-        var racePreview = Enum.GetName(customize.Race) ?? "Unknown";
+        var racePreview = Enum.GetName(customize.Race) ?? "未知";
         ImGui.SetNextItemWidth(width);
         using(var raceDrop = ImRaii.Combo("###race_combo", racePreview))
         {
@@ -208,7 +208,7 @@ public class CustomizeEditor()
         ImGui.SameLine();
 
         var existingTribe = customize.Tribe;
-        var tribePreview = Enum.GetName(existingTribe) ?? "Unknown";
+        var tribePreview = Enum.GetName(existingTribe) ?? "未知";
         ImGui.SetNextItemWidth(width);
         using(var tribeDrop = ImRaii.Combo("###tribe_combo", tribePreview))
         {
@@ -227,7 +227,7 @@ public class CustomizeEditor()
         }
 
         var existingGender = customize.Gender;
-        var genderPreview = Enum.GetName(existingGender) ?? "Unknown";
+        var genderPreview = Enum.GetName(existingGender) ?? "未知";
         ImGui.SetNextItemWidth(width);
         using(var genderDrop = ImRaii.Combo("###gender_combo", genderPreview))
         {
@@ -248,7 +248,7 @@ public class CustomizeEditor()
         ImGui.SameLine();
 
         var existingType = customize.BodyType;
-        var typePreview = Enum.GetName(existingType) ?? "Unknown";
+        var typePreview = Enum.GetName(existingType) ?? "未知";
         ImGui.SetNextItemWidth(width);
         using(var typeDrop = ImRaii.Combo("###type_combo", typePreview))
         {
@@ -317,13 +317,13 @@ public class CustomizeEditor()
                     customize.HairStyle = (byte)currentHairIdx;
                 }
 
-                madeChange |= DrawColorSelector(ref customize, CustomizeIndex.HairColor, "Hair Color");
+                madeChange |= DrawColorSelector(ref customize, CustomizeIndex.HairColor, "发色");
 
                 ImGui.SameLine();
 
                 using(ImRaii.Disabled(!highlightEnabled))
                 {
-                    madeChange |= DrawColorSelector(ref customize, CustomizeIndex.HairColor2, "Highlight Color");
+                    madeChange |= DrawColorSelector(ref customize, CustomizeIndex.HairColor2, "挑染颜色");
                 }
 
                 ImGui.SameLine();
@@ -334,7 +334,7 @@ public class CustomizeEditor()
                     madeChange |= true;
                 }
                 if(ImGui.IsItemHovered())
-                    ImGui.SetTooltip("Enable Hair Highlights");
+                    ImGui.SetTooltip("启用头发挑染");
 
             }
         }
@@ -360,15 +360,15 @@ public class CustomizeEditor()
             madeChange |= true;
         }
         if(ImGui.IsItemHovered())
-            ImGui.SetTooltip("Eye Shape");
+            ImGui.SetTooltip("眼型");
 
         ImGui.SameLine();
 
-        madeChange |= DrawColorSelector(ref customize, CustomizeIndex.EyeColor2, "Left Eye Color");
+        madeChange |= DrawColorSelector(ref customize, CustomizeIndex.EyeColor2, "左眼瞳色");
 
         ImGui.SameLine();
 
-        madeChange |= DrawColorSelector(ref customize, CustomizeIndex.EyeColor, "Right Eye Color");
+        madeChange |= DrawColorSelector(ref customize, CustomizeIndex.EyeColor, "右眼瞳色");
 
         ImGui.SameLine();
 
@@ -379,7 +379,7 @@ public class CustomizeEditor()
             madeChange |= true;
         }
         if(ImGui.IsItemHovered())
-            ImGui.SetTooltip("Small Iris");
+            ImGui.SetTooltip("小瞳孔");
 
         return madeChange;
     }
@@ -417,13 +417,13 @@ public class CustomizeEditor()
             }
 
             if(ImGui.IsItemHovered())
-                ImGui.SetTooltip("Enable Lip Color");
+                ImGui.SetTooltip("启用唇色");
 
             ImGui.SameLine();
 
             using(ImRaii.Disabled(!lipColorEnabled))
             {
-                madeChange |= DrawColorSelector(ref customize, CustomizeIndex.LipColor, "Lip Color");
+                madeChange |= DrawColorSelector(ref customize, CustomizeIndex.LipColor, "唇色");
             }
         }
 
@@ -473,7 +473,7 @@ public class CustomizeEditor()
                     customize.RealFacepaint = (byte)currentFacepaintIdx;
                 }
 
-                madeChange |= DrawColorSelector(ref customize, CustomizeIndex.FacepaintColor, "Color");
+                madeChange |= DrawColorSelector(ref customize, CustomizeIndex.FacepaintColor, "颜色");
 
                 ImGui.SameLine();
 
@@ -483,7 +483,7 @@ public class CustomizeEditor()
                     madeChange |= true;
                 }
                 if(ImGui.IsItemHovered())
-                    ImGui.SetTooltip("Flipped");
+                    ImGui.SetTooltip("翻转");
             }
         }
 

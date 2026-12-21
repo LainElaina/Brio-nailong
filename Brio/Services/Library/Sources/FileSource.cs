@@ -63,7 +63,7 @@ public class FileSource : SourceBase
     {
         // All file sources share the same public Id, as the files themselves are unique on the
         // file system.
-        return $"File";
+        return $"文件";
     }
 
     public override void Scan()
@@ -149,7 +149,7 @@ public class DirectoryEntry : GroupEntryBase
             }
 
             if(ImGui.IsItemHovered())
-                ImGui.SetTooltip("Open folder");
+                ImGui.SetTooltip("打开文件夹");
 
             ImGui.SameLine();
         }
@@ -371,7 +371,7 @@ public class FileEntry : ItemEntryBase
                 }
 
                 if(ImGui.IsItemHovered())
-                    ImGui.SetTooltip("Open containing folder");
+                    ImGui.SetTooltip("在系统文件浏览器打开此文件夹");
 
                 ImGui.SameLine();
             }

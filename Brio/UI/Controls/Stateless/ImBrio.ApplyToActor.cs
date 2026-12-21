@@ -27,14 +27,14 @@ public partial class ImBrio
         }
         else
         {
-            if(ImGui.Button($"Apply To {selectedActor.FriendlyName}"))
+            if(ImGui.Button($"应用到{selectedActor.FriendlyName}"))
             {
                 callback?.Invoke(selectedActor);
             }
 
 
             if(ImGui.IsItemHovered())
-                ImGui.SetTooltip("Hold Ctrl to spawn as a new actor");
+                ImGui.SetTooltip("按住Ctrl生成新角色");
         }
 
     }
@@ -44,15 +44,15 @@ public partial class ImBrio
         if(!Brio.TryGetService(out ActorSpawnService spawnService))
         {
             using var _ = ImRaii.Disabled(true);
-            ImGui.Button("Unable to Spawn");
+            ImGui.Button("无法生成");
         }
 
 
-        if(ImGui.Button("Spawn As New Actor"))
+        if(ImGui.Button("生成为新角色"))
         {
             if(!spawnService.CreateCharacter(out var character, disableSpawnCompanion: true))
             {
-                Brio.Log.Error("Unable to spawn character");
+                Brio.Log.Error("无法生成角色");
                 return;
             }
 
@@ -65,7 +65,7 @@ public partial class ImBrio
                     var entity = entityManager.GetEntity(new EntityId(character));
                     if(entity is not ActorEntity actorEntity)
                     {
-                        Brio.Log.Error($"Unable to get actor entity is: {entity?.GetType()} {entity}");
+                        Brio.Log.Error($"无法获取角色实体：{entity?.GetType()} {entity}");
                         return;
                     }
 

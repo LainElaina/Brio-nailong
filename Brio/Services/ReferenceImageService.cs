@@ -126,7 +126,7 @@ public class ReferenceImageService : MediatorSubscriberBase
             }
             else
             {
-                ImGui.TextDisabled("Image loading...");
+                ImGui.TextDisabled("图片加载中...");
             }
         }
 
@@ -150,7 +150,7 @@ public class ReferenceImageService : MediatorSubscriberBase
 
         ImGui.SameLine();
 
-        string lockTip = entity.IsLocked ? "Unlock" : "Lock Position";
+        string lockTip = entity.IsLocked ? "解锁" : "Lock Position";
         using(ImRaii.PushColor(ImGuiCol.Button, ThemeManager.CurrentTheme.Accent.AccentColor, entity.IsLocked))
             if(ImBrio.FontIconButton($"###{entity.Id}_lock", entity.IsLocked ? FontAwesomeIcon.Lock : FontAwesomeIcon.Unlock, lockTip, bordered: false))
                 entity.IsLocked = !entity.IsLocked;
@@ -171,7 +171,7 @@ public class ReferenceImageService : MediatorSubscriberBase
         float opacityPercent = entity.Opacity * 100f;
         if(ImGui.SliderFloat($"###opacity_{entity.Id}", ref opacityPercent, 10f, 100f, "%.0f%%"))
             entity.Opacity = opacityPercent / 100f;
-        ImBrio.AttachToolTip("Opacity");
+        ImBrio.AttachToolTip("不透明度");
 
         ImGui.SameLine();
 
@@ -179,7 +179,7 @@ public class ReferenceImageService : MediatorSubscriberBase
         float zoom = entity.Zoom;
         if(ImGui.SliderFloat($"###zoom_{entity.Id}", ref zoom, 0.1f, 3.0f, "%.1fx"))
             entity.Zoom = zoom;
-        ImBrio.AttachToolTip("Zoom (Scroll Wheel)");
+        ImBrio.AttachToolTip("缩放（滚轮）");
 
         ImGui.SameLine();
 
@@ -187,7 +187,7 @@ public class ReferenceImageService : MediatorSubscriberBase
         float rotationDegrees = entity.Rotation * (180f / MathF.PI);
         if(ImGui.SliderFloat($"###rotation_{entity.Id}", ref rotationDegrees, 0f, 360f, "%.0f°"))
             entity.Rotation = rotationDegrees * (MathF.PI / 180f);
-        ImBrio.AttachToolTip("Rotation");
+        ImBrio.AttachToolTip("旋转");
 
         ImGui.SameLine();
 

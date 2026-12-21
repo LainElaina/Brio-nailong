@@ -191,7 +191,7 @@ public static partial class ImBrio
             changed |= true;
         }
 
-        AttachToolTip($"Decrease {tooltip}");
+        AttachToolTip($"减少 {tooltip}");
 
         ImGui.SameLine();
 

@@ -36,7 +36,7 @@ public struct ObjectPath
             {
                 IsValid = false;
                 PathKind = ObjectPathKind.NotAvailable;
-                Brio.NotifyInfo("This object is not available on the free trial version of the game.");
+                Brio.NotifyInfo("此物体在游戏免费试用版中不可用。");
             }
             else
             {

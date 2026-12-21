@@ -1,4 +1,4 @@
-﻿using Brio.Capabilities.Actor;
+using Brio.Capabilities.Actor;
 using Brio.Config;
 using Brio.Entities;
 using Brio.Files;
@@ -6,7 +6,9 @@ using Brio.Game.Actor.Extensions;
 using Brio.Game.Cutscene;
 using Brio.Game.GPose;
 using Brio.Game.Posing;
+using Brio.Game.Penumbra;
 using Brio.Resources;
+using Brio.UI;
 using Brio.UI.Controls.Selectors;
 using Brio.UI.Controls.Stateless;
 using Dalamud.Bindings.ImGui;
@@ -18,28 +20,62 @@ using System;
 using System.IO;
 using System.Numerics;
 using static Brio.Game.Actor.ActionTimelineService;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace Brio.UI.Controls.Editors;
 
-public class ActionTimelineEditor(CutsceneManager cutsceneManager, GPoseService gPoseService, EntityManager entityManager, PhysicsService physicsService, ConfigurationService configService)
+public class ActionTimelineEditor
 {
-    private readonly CutsceneManager _cutsceneManager = cutsceneManager;
-    private readonly GPoseService _gPoseService = gPoseService;
-    private readonly PhysicsService _physicsService = physicsService;
-    private readonly ConfigurationService _configService = configService;
-    private readonly EntityManager _entityManager = entityManager;
-
-    private static float MaxItemWidth => ImGui.GetContentRegionAvail().X - ImGui.CalcTextSize("XXXXXXXXXXXXXXXXXX").X;
-    private static float LabelStart => MaxItemWidth + ImGui.GetCursorPosX() + (ImGui.GetStyle().FramePadding.X * 2f);
-
+    private static float MaxItemWidth => MathF.Max(0f, ImGui.GetContentRegionAvail().X - ImGui.CalcTextSize("XXXXXXXXXXXXXXXXXX").X);
+    private static float LabelStart => ImGui.GetCursorPosX() + MaxItemWidth + (ImGui.GetStyle().FramePadding.X * 2f);
     private static readonly ActionTimelineSelector _globalTimelineSelector = new("global_timeline_selector");
-
     private static bool _startAnimationOnSelect = true;
     private static bool _isBaseMode = false;
 
     private string _cameraPath = string.Empty;
     private ActionTimelineCapability _capability = null!;
     private bool _delimitSpeed = false;
+    
+    // Penumbra XCP 相关服务
+    private readonly PenumbraXcpService? _xcpService;
+    private readonly PenumbraXcpUIManager? _xcpUIManager;
+    
+    // 缓存上次的动作ID，避免重复更新
+    private int _lastBaseAnimationId = -1;
+    
+    private readonly CutsceneManager? _cutsceneManager;
+    private readonly GPoseService? _gPoseService;
+    private readonly PhysicsService _physicsService;
+    private readonly ConfigurationService _configService;
+    private readonly EntityManager _entityManager;
+    
+    public ActionTimelineEditor(CutsceneManager? cutsceneManager, GPoseService? gPoseService, EntityManager entityManager, PhysicsService physicsService, ConfigurationService configService, PenumbraXcpService? xcpService = null)
+    {
+        _cutsceneManager = cutsceneManager;
+        _gPoseService = gPoseService;
+        _physicsService = physicsService;
+        _configService = configService;
+        _entityManager = entityManager;
+        
+        if (cutsceneManager != null && xcpService != null)
+        {
+            _xcpService = xcpService;
+            _xcpUIManager = new PenumbraXcpUIManager(_xcpService, configService, cutsceneManager);
+            _xcpService.SelectedXcpFileChanged += OnSelectedXcpFileChanged;
+        }
+    }
+
+    public void DeactivateXcpMonitoring()
+    {
+        _xcpUIManager?.OnXatSectionClosed();
+        _xcpService?.SetActive(false);
+    }
+
+    private void OnSelectedXcpFileChanged(string selectedFile)
+    {
+        _cameraPath = selectedFile;
+    }
 
     private void HandleSelectorChanges()
     {
@@ -85,7 +121,7 @@ public class ActionTimelineEditor(CutsceneManager cutsceneManager, GPoseService 
 
         DrawHeder();
 
-        ImBrio.SeparatorText("Current Animation");
+        ImBrio.SeparatorText("当前动画");
 
         DrawBaseOverride();
         DrawBlend();
@@ -93,7 +129,7 @@ public class ActionTimelineEditor(CutsceneManager cutsceneManager, GPoseService 
 
         if(!drawAdvanced)
         {
-            ImBrio.SeparatorText("Animation Scruber");
+            ImBrio.SeparatorText("动画进度条");
 
             DrawFirstScrub();
         }
@@ -104,32 +140,38 @@ public class ActionTimelineEditor(CutsceneManager cutsceneManager, GPoseService 
 
             ImBrio.VerticalPadding(4);
 
-            if(ImGui.CollapsingHeader("Scrub"))
+            if(ImGui.CollapsingHeader("进度"))
             {
                 ImBrio.VerticalPadding(2);
                 DrawScrub();
                 ImBrio.VerticalPadding(2);
             }
 
-            if(ImGui.CollapsingHeader("Slots"))
+            if(ImGui.CollapsingHeader("栏位"))
             {
                 ImBrio.VerticalPadding(2);
                 DrawSlots();
                 ImBrio.VerticalPadding(2);
             }
 
-            if(ImGui.CollapsingHeader("Cutscene Control"))
+            if(ImGui.CollapsingHeader("场景控制（XAT整合）"))
             {
                 ImBrio.VerticalPadding(2);
                 DrawCutscene();
                 ImBrio.VerticalPadding(2);
+            }
+            else
+            {
+                _xcpUIManager?.OnXatSectionClosed();
+                _xcpService?.SetActive(false);
+                _lastBaseAnimationId = -1;
             }
         }
     }
 
     private void DrawHeder()
     {
-        if(ImBrio.ToggelButton("Freeze Physics", new Vector2(110, 25), _physicsService.IsFreezeEnabled, hoverText: _physicsService.IsFreezeEnabled ? "Un-Freeze Physics" : "Freeze Physics"))
+        if(ImBrio.ToggelButton("冻结物理", new Vector2(110, 25), _physicsService.IsFreezeEnabled, hoverText: _physicsService.IsFreezeEnabled ? "解冻物理" : "冻结物理"))
         {
             _physicsService.FreezeToggle();
         }
@@ -139,7 +181,7 @@ public class ActionTimelineEditor(CutsceneManager cutsceneManager, GPoseService 
 
         ImBrio.RightAlign(100 * ImGuiHelpers.GlobalScale, 1);
 
-        if(ImGui.Button("Actors  ▼", new Vector2(70, 25) * ImGuiHelpers.GlobalScale))
+        if(ImGui.Button("角色  ▼", new Vector2(70, 25) * ImGuiHelpers.GlobalScale))
         {
             ImGui.OpenPopup("animation_control");
         }
@@ -147,12 +189,14 @@ public class ActionTimelineEditor(CutsceneManager cutsceneManager, GPoseService 
         ImGui.SameLine();
         ImBrio.HorizontalPadding(2);
 
-        if(ImBrio.FontIconButtonRight("reset", FontAwesomeIcon.Undo, 1, "Reset Animation", _capability.HasOverride))
+        if(ImBrio.FontIconButtonRight("reset", FontAwesomeIcon.Undo, 1, "重置动画", _capability.HasOverride))
         {
             _capability.Reset();
-            _cutsceneManager.StopPlayback();
-            _cutsceneManager.CameraPath = null;
+            _cutsceneManager?.StopPlayback();
+            if (_cutsceneManager != null)
+                _cutsceneManager.CameraPath = null;
             _cameraPath = string.Empty;
+            _xcpService?.ClearSelectedXcpFile();
         }
 
         using var popup = ImRaii.Popup("animation_control");
@@ -160,7 +204,7 @@ public class ActionTimelineEditor(CutsceneManager cutsceneManager, GPoseService 
         {
             ImBrio.VerticalPadding(1);
 
-            if(ImBrio.Button("Freeze All Actors", FontAwesomeIcon.Snowflake, new Vector2(180, 0)))
+            if(ImBrio.Button("冻结所有角色", FontAwesomeIcon.Snowflake, new Vector2(180, 0)))
             {
                 foreach(var actor in _entityManager.TryGetAllActors())
                 {
@@ -179,7 +223,7 @@ public class ActionTimelineEditor(CutsceneManager cutsceneManager, GPoseService 
 
             ImBrio.VerticalPadding(1);
 
-            if(ImBrio.Button("  Un-Freeze All Actors", FontAwesomeIcon.Fire, new Vector2(180, 0)))
+            if(ImBrio.Button("解冻所有角色", FontAwesomeIcon.Fire, new Vector2(180, 0)))
             {
                 foreach(var actor in _entityManager.TryGetAllActors())
                 {
@@ -198,7 +242,7 @@ public class ActionTimelineEditor(CutsceneManager cutsceneManager, GPoseService 
 
             ImBrio.VerticalPadding(1);
 
-            if(ImBrio.Button("  Play all Animations", FontAwesomeIcon.PlayCircle, new Vector2(180, 0)))
+            if(ImBrio.Button("播放所有动画", FontAwesomeIcon.PlayCircle, new Vector2(180, 0)))
             {
                 foreach(var actor in _entityManager.TryGetAllActors())
                 {
@@ -214,7 +258,7 @@ public class ActionTimelineEditor(CutsceneManager cutsceneManager, GPoseService 
 
             ImBrio.VerticalPadding(1);
 
-            if(ImBrio.Button("  Stop all Animations", FontAwesomeIcon.StopCircle, new Vector2(180, 0)))
+            if(ImBrio.Button("停止所有动画", FontAwesomeIcon.StopCircle, new Vector2(180, 0)))
             {
                 foreach(var actor in _entityManager.TryGetAllActors())
                 {
@@ -232,7 +276,7 @@ public class ActionTimelineEditor(CutsceneManager cutsceneManager, GPoseService 
 
     private void DrawBaseOverride()
     {
-        const string baseLabel = "Base";
+        const string baseLabel = "基础";
         ImGui.SetNextItemWidth(MaxItemWidth - ImGui.CalcTextSize("XXXX").X);
         ImGui.InputInt($"###base_animation", ref _capability.SlotedBaseAnimation, 0, 0);
         if(ImBrio.IsItemConfirmed())
@@ -243,7 +287,7 @@ public class ActionTimelineEditor(CutsceneManager cutsceneManager, GPoseService 
         ImGui.SameLine();
         ImGui.Checkbox("###base_interrupt", ref _capability.DoBaseInterrupt);
         if(ImGui.IsItemHovered())
-            ImGui.SetTooltip("Interrupt");
+            ImGui.SetTooltip("中断");
 
         ImGui.SameLine();
         ImGui.SetCursorPosX(LabelStart);
@@ -251,12 +295,18 @@ public class ActionTimelineEditor(CutsceneManager cutsceneManager, GPoseService 
 
         ImGui.SameLine();
 
-        if(ImBrio.FontIconButtonRight("base_play", FontAwesomeIcon.PlayCircle, 3, "Play", _capability.SlotedBaseAnimation != 0))
+        if(ImBrio.FontIconButtonRight("base_play", FontAwesomeIcon.PlayCircle, 3, "播放", _capability.SlotedBaseAnimation != 0))
+        {
+            if(_cutsceneManager?.IsRunning == true)
+            {
+                _cutsceneManager.StopPlayback();
+            }
             ApplyBaseOverride(_capability);
+        }
 
         ImGui.SameLine();
 
-        if(ImBrio.FontIconButtonRight("base_reset", FontAwesomeIcon.StopCircle, 2, "Stop", _capability.HasBaseOverride))
+        if(ImBrio.FontIconButtonRight("base_reset", FontAwesomeIcon.StopCircle, 2, "停止", _capability.HasBaseOverride))
         {
             _capability.ResetBaseOverride();
             _capability.ResetOverallSpeedOverride();
@@ -264,7 +314,7 @@ public class ActionTimelineEditor(CutsceneManager cutsceneManager, GPoseService 
 
         ImGui.SameLine();
 
-        if(ImBrio.FontIconButtonRight("base_search", FontAwesomeIcon.Search, 1, "Search"))
+        if(ImBrio.FontIconButtonRight("base_search", FontAwesomeIcon.Search, 1, "搜索"))
         {
             _isBaseMode = true;
             _globalTimelineSelector.Select(null, false);
@@ -276,9 +326,9 @@ public class ActionTimelineEditor(CutsceneManager cutsceneManager, GPoseService 
         {
             if(popup.Success)
             {
-                ImGui.Checkbox("Start Animation On Select", ref _startAnimationOnSelect);
+                ImGui.Checkbox("选择后开始动画", ref _startAnimationOnSelect);
                 if(ImGui.IsItemHovered())
-                    ImGui.SetTooltip("Start Animation On Select");
+                    ImGui.SetTooltip("选择时启动动画");
 
                 _globalTimelineSelector.Draw();
             }
@@ -287,7 +337,7 @@ public class ActionTimelineEditor(CutsceneManager cutsceneManager, GPoseService 
 
     private void DrawBlend()
     {
-        const string blendLabel = "Blend";
+        const string blendLabel = "混合";
 
         ImGui.SetNextItemWidth(MaxItemWidth);
         ImGui.InputInt($"###blend_animation", ref _capability.SlotedBlendAnimation, 0, 0);
@@ -303,12 +353,12 @@ public class ActionTimelineEditor(CutsceneManager cutsceneManager, GPoseService 
 
         ImGui.SameLine();
 
-        if(ImBrio.FontIconButtonRight("blend_play", FontAwesomeIcon.PlayCircle, 2, "Play", _capability.SlotedBlendAnimation != 0))
+        if(ImBrio.FontIconButtonRight("blend_play", FontAwesomeIcon.PlayCircle, 2, "播放", _capability.SlotedBlendAnimation != 0))
             ApplyBlend(_capability);
 
         ImGui.SameLine();
 
-        if(ImBrio.FontIconButtonRight("blend_search", FontAwesomeIcon.Search, 1, "Search"))
+        if(ImBrio.FontIconButtonRight("blend_search", FontAwesomeIcon.Search, 1, "搜索"))
         {
             _isBaseMode = false;
             _globalTimelineSelector.Select(null, false);
@@ -329,7 +379,7 @@ public class ActionTimelineEditor(CutsceneManager cutsceneManager, GPoseService 
     {
         var lipsOverride = _capability.LipsOverride;
 
-        string preview = "None";
+        string preview = "无";
         if(lipsOverride != 0)
             preview = GameDataProvider.Instance.ActionTimelines[lipsOverride].Key.ToString();
 
@@ -338,7 +388,7 @@ public class ActionTimelineEditor(CutsceneManager cutsceneManager, GPoseService 
         {
             if(combo.Success)
             {
-                if(ImGui.Selectable($"None", lipsOverride == 0))
+                if(ImGui.Selectable($"无", lipsOverride == 0))
                 {
                     _capability.LipsOverride = 0;
                 }
@@ -356,7 +406,7 @@ public class ActionTimelineEditor(CutsceneManager cutsceneManager, GPoseService 
         }
         ImGui.SameLine();
         ImGui.SetCursorPosX(LabelStart);
-        ImGui.Text("Lips");
+        ImGui.Text("嘴唇（口型）");
     }
 
     private unsafe void DrawScrub()
@@ -465,7 +515,7 @@ public class ActionTimelineEditor(CutsceneManager cutsceneManager, GPoseService 
         }
     }
 
-    private void DrawSlots()
+private void DrawSlots()
     {
         var slots = Enum.GetValues<ActionTimelineSlots>();
 
@@ -484,7 +534,7 @@ public class ActionTimelineEditor(CutsceneManager cutsceneManager, GPoseService 
     {
         var actionInfo = _capability.GetSlotAction(slot).Match(
                    action => $"{action.RowId} ({action.Key})",
-                   none => "None"
+                   none => "无"
                );
 
         var slotDescription = $"{slot} ({(int)slot}): {actionInfo}";
@@ -497,7 +547,7 @@ public class ActionTimelineEditor(CutsceneManager cutsceneManager, GPoseService 
 
             float existingSpeed = _capability.GetSlotSpeed(slot);
             float newSpeed = existingSpeed;
-            const string speedLabel = "Slot Speed";
+            const string speedLabel = "栏位速度";
             ImGui.SetNextItemWidth(ImGui.CalcTextSize($"XXXXXXXXXXXXXXXXXi").X);
             if(ImGui.SliderFloat($"{speedLabel}", ref newSpeed, 0f, 5f))
                 _capability.SetSlotSpeedOverride(slot, newSpeed);
@@ -505,13 +555,13 @@ public class ActionTimelineEditor(CutsceneManager cutsceneManager, GPoseService 
             ImGui.SameLine();
             ImBrio.HorizontalPadding(4);
 
-            if(ImBrio.FontIconButtonRight("reset", FontAwesomeIcon.Undo, 1, "Reset Speed", _capability.HasSlotSpeedOverride(slot)))
+            if(ImBrio.FontIconButtonRight("reset", FontAwesomeIcon.Undo, 1, "重置速度", _capability.HasSlotSpeedOverride(slot)))
                 _capability.ResetSlotSpeedOverride(slot);
 
             ImGui.SameLine();
 
             var speed = _capability.GetSlotSpeed(slot);
-            if(ImBrio.FontIconButtonRight("speed_pause", FontAwesomeIcon.PauseCircle, 2, "Pause", speed > 0f))
+            if(ImBrio.FontIconButtonRight("speed_pause", FontAwesomeIcon.PauseCircle, 2, "暂停", speed > 0f))
                 _capability.SetSlotSpeedOverride(slot, 0.0f);
         }
     }
@@ -521,7 +571,7 @@ public class ActionTimelineEditor(CutsceneManager cutsceneManager, GPoseService 
         float existingSpeed = _capability.SpeedMultiplier;
         float newSpeed = existingSpeed;
 
-        const string speedLabel = "Speed";
+        const string speedLabel = "速度";
         ImGui.SetNextItemWidth(drawAdvanced ? MaxItemWidth - ImGui.CalcTextSize("XXXX").X : MaxItemWidth);
         if(ImGui.SliderFloat($"###speed_slider", ref newSpeed, _delimitSpeed ? -5f : 0f, _delimitSpeed ? 10f : 5f))
             _capability.SetOverallSpeedOverride(newSpeed);
@@ -535,7 +585,7 @@ public class ActionTimelineEditor(CutsceneManager cutsceneManager, GPoseService 
                     _capability.ResetOverallSpeedOverride();
                 }
             if(ImGui.IsItemHovered())
-                ImGui.SetTooltip("Delimit Speed");
+                ImGui.SetTooltip("速度限界");
         }
 
         ImGui.SameLine();
@@ -544,12 +594,12 @@ public class ActionTimelineEditor(CutsceneManager cutsceneManager, GPoseService 
 
         ImGui.SameLine();
 
-        if(ImBrio.FontIconButtonRight("speed_reset", FontAwesomeIcon.Undo, 1, "Reset Speed", _capability.HasSpeedMultiplierOverride))
+        if(ImBrio.FontIconButtonRight("speed_reset", FontAwesomeIcon.Undo, 1, "重置速度", _capability.HasSpeedMultiplierOverride))
             _capability.ResetOverallSpeedOverride();
 
         ImGui.SameLine();
 
-        if(ImBrio.FontIconButtonRight("speed_pause", FontAwesomeIcon.PauseCircle, 2, "Pause", _capability.SpeedMultiplier != 0f))
+        if(ImBrio.FontIconButtonRight("speed_pause", FontAwesomeIcon.PauseCircle, 2, "暂停", _capability.SpeedMultiplier != 0f))
         {
             _capability.SetOverallSpeedOverride(0f);
         }
@@ -557,17 +607,34 @@ public class ActionTimelineEditor(CutsceneManager cutsceneManager, GPoseService 
 
     private void DrawCutscene()
     {
-        ImGui.Text("Camera Path");
+        if (_cutsceneManager == null || _xcpService == null || _xcpUIManager == null)
+            return;
 
-        ImGui.SameLine();
+        _xcpService.SetActive(true);
 
-        ImGui.InputText(string.Empty, ref _cameraPath, 260, ImGuiInputTextFlags.ReadOnly);
-
-        ImGui.SameLine();
-
-        if(ImGui.Button("Browse"))
+        if (_lastBaseAnimationId != _capability.SlotedBaseAnimation)
         {
-            UIManager.Instance.FileDialogManager.OpenFileDialog("Browse for XAT Camera File", "XAT Camera File {.xcp}",
+            _xcpService.UpdateCurrentEmoteFromCapability(_capability);
+            _lastBaseAnimationId = _capability.SlotedBaseAnimation;
+        }
+        else
+        {
+            _xcpService.SyncEffectiveModIfStale();
+        }
+
+        var regionWidth = ImGui.GetContentRegionAvail().X;
+        ImGui.Text("相机路径");
+        ImGui.SameLine();
+
+        var inputWidth = MathF.Max(200f, regionWidth - 140f);
+        ImGui.SetNextItemWidth(inputWidth);
+        ImGui.InputText("###xcp_path", ref _cameraPath, 260, ImGuiInputTextFlags.ReadOnly);
+
+        ImGui.SameLine();
+
+        if(ImGui.Button("浏览"))
+        {
+            UIManager.Instance.FileDialogManager.OpenFileDialog("浏览XAT相机文件", "XAT Camera File {.xcp}",
                 (success, path) =>
                 {
                     if(success)
@@ -580,48 +647,47 @@ public class ActionTimelineEditor(CutsceneManager cutsceneManager, GPoseService 
                             _configService.Configuration.LastXATPath = folderPath;
                             _configService.Save();
 
-                            _cutsceneManager.CameraPath = new XATCameraFile(new BinaryReader(File.OpenRead(_cameraPath)));
+                            _xcpService.SelectXcpFileFromBrowse(_cameraPath);
                         }
-                    }
-                    else
-                    {
-                        _cameraPath = string.Empty;
-                        _cutsceneManager.CameraPath = null;
                     }
                 }, 1, _configService.Configuration.LastXATPath, false);
         }
+
+        _xcpUIManager.DrawPenumbraXcpControls(_cameraPath, (newPath) => _cameraPath = newPath);
 
         ImGui.Separator();
         ImBrio.VerticalPadding(2);
 
         using(ImRaii.Disabled(string.IsNullOrEmpty(_cameraPath)))
         {
-            ImGui.Checkbox("Enable FOV", ref _cutsceneManager.CameraSettings.EnableFOV);
+            ImGui.AlignTextToFramePadding();
+            ImGui.Checkbox("启用相机视场（FOV）", ref _cutsceneManager.CameraSettings.EnableFOV);
+            if(ImGui.IsItemHovered())
+                ImGui.SetTooltip("启用后可通过FOV参数调整相机视角");
+            ImGui.SameLine();
+            Dalamud.Interface.Components.ImGuiComponents.HelpMarker(
+                "禁用FOV会使相机的精度降低。\n但可以提供更简单的方式来支持更多的角色尺寸。\n这样就不需要修改相机的缩放值了！"
+            );
 
             ImGui.Separator();
             ImBrio.VerticalPadding(2);
 
-            ImGui.TextWrapped("Disabling FOV will make for a less accurate Camera, but might provide for an easer way to support more character sizes without changing the Camera's Scale & Offset!");
+            ImGui.InputFloat3("相机缩放", ref _cutsceneManager.CameraSettings.Scale);
+            ImGui.InputFloat3("相机偏移", ref _cutsceneManager.CameraSettings.Offset);
 
             ImGui.Separator();
             ImBrio.VerticalPadding(2);
 
-            ImGui.InputFloat3("Camera Scale", ref _cutsceneManager.CameraSettings.Scale);
-            ImGui.InputFloat3("Camera Offset", ref _cutsceneManager.CameraSettings.Offset);
+            ImGui.Checkbox("循环", ref _cutsceneManager.CameraSettings.Loop);
 
-            ImGui.Separator();
-            ImBrio.VerticalPadding(2);
-
-            ImGui.Checkbox("Loop", ref _cutsceneManager.CameraSettings.Loop);
-
-            ImGui.Checkbox("Hide Brio On Play  (Press 'Shift + B' to Stop Cutscene)", ref _cutsceneManager.CloseWindowsOnPlay);
+            ImGui.Checkbox("播放时隐藏Brio（按下组合键[Shift+B]来停止播放场景）", ref _cutsceneManager.CloseWindowsOnPlay);
 
             ImGui.Separator();
             ImBrio.VerticalPadding(2);
 
             ImGui.Checkbox("###delay_Start", ref _cutsceneManager.DelayStart);
             if(ImGui.IsItemHovered())
-                ImGui.SetTooltip("Start Delay");
+                ImGui.SetTooltip("启动延迟（毫秒）");
 
             ImGui.SameLine();
             ImGui.SetNextItemWidth(MaxItemWidth);
@@ -633,18 +699,18 @@ public class ActionTimelineEditor(CutsceneManager cutsceneManager, GPoseService 
 
             ImGui.SameLine();
             ImGui.SetCursorPosX(LabelStart);
-            ImGui.Text("Start Delay");
+            ImGui.Text("启动延迟（毫秒）");
 
             ImGui.Separator();
             ImBrio.VerticalPadding(2);
 
-            ImGui.Checkbox("Start All Actors Animations On Play", ref _cutsceneManager.StartAllActorAnimationsOnPlay);
+            ImGui.Checkbox("在播放时启动所有角色的动画。", ref _cutsceneManager.StartAllActorAnimationsOnPlay);
 
             using(ImRaii.Disabled(_cutsceneManager.StartAllActorAnimationsOnPlay == false))
             {
                 ImGui.Checkbox("###animation_delay_Start", ref _cutsceneManager.DelayAnimationStart);
                 if(ImGui.IsItemHovered())
-                    ImGui.SetTooltip("Animation Start Delay");
+                    ImGui.SetTooltip("动画启动延迟");
 
                 ImGui.SameLine();
                 ImGui.SetNextItemWidth(MaxItemWidth);
@@ -656,14 +722,14 @@ public class ActionTimelineEditor(CutsceneManager cutsceneManager, GPoseService 
 
                 ImGui.SameLine();
                 ImGui.SetCursorPosX(LabelStart);
-                ImGui.Text("Animation Delay");
+                ImGui.Text("动画延迟（毫秒）");
             }
 
             ImGui.Separator();
             ImBrio.VerticalPadding(2);
 
-            ImGui.TextWrapped("The time-scale for the delay functions are in Milliseconds!");
-            ImGui.TextWrapped("1000 Milliseconds = 1 Second");
+            ImGui.TextWrapped("延迟功能的时间刻度单位为毫秒！");
+            ImGui.TextWrapped("1000毫秒 = 1秒");
 
             ImGui.Separator();
             ImBrio.VerticalPadding(2);
@@ -671,7 +737,7 @@ public class ActionTimelineEditor(CutsceneManager cutsceneManager, GPoseService 
             var isrunning = _cutsceneManager.IsRunning;
             using(ImRaii.Disabled(isrunning))
             {
-                if(ImBrio.Button("Play", FontAwesomeIcon.Play, new Vector2(-1, 30), centerTest: true))
+                if(ImBrio.Button("播放", FontAwesomeIcon.Play, new Vector2(-1, 30), centerTest: true))
                 {
                     _cutsceneManager.StartPlayback();
                 }
@@ -681,7 +747,7 @@ public class ActionTimelineEditor(CutsceneManager cutsceneManager, GPoseService 
 
             using(ImRaii.Disabled(!isrunning))
             {
-                if(ImBrio.Button("Stop", FontAwesomeIcon.Stop, new Vector2(-1, 30), centerTest: true))
+                if(ImBrio.Button("停止", FontAwesomeIcon.Stop, new Vector2(-1, 30), centerTest: true))
                 {
                     _cutsceneManager.StopPlayback();
                 }
@@ -689,7 +755,7 @@ public class ActionTimelineEditor(CutsceneManager cutsceneManager, GPoseService 
         }
     }
 
-    //
+
 
     public static void ApplyBaseOverride(ActionTimelineCapability cap, bool resetSpeed = false)
     {

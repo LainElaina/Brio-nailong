@@ -15,7 +15,7 @@ namespace Brio.UI.Widgets.Posing;
 
 public class PosingWidget(PosingCapability capability) : Widget<PosingCapability>(capability)
 {
-    public override string HeaderName => "Posing";
+    public override string HeaderName => "姿势";
 
     public override WidgetFlags Flags => (WidgetFlags.DrawBody | WidgetFlags.HasAdvanced | WidgetFlags.DefaultOpen);
 
@@ -44,14 +44,14 @@ public class PosingWidget(PosingCapability capability) : Widget<PosingCapability
         }
 
         var overlayOpen = Capability.OverlayOpen;
-        if(ImBrio.FontIconButton("overlay", overlayOpen ? FontAwesomeIcon.EyeSlash : FontAwesomeIcon.Eye, overlayOpen ? "Close Overlay" : "Open Overlay"))
+        if(ImBrio.FontIconButton("overlay", overlayOpen ? FontAwesomeIcon.EyeSlash : FontAwesomeIcon.Eye, overlayOpen ? "关闭叠加层" : "开启叠加层"))
         {
             Capability.OverlayOpen = !overlayOpen;
         }
 
         ImBrio.VerticalSeparator(24, 1);
 
-        if(ImBrio.FontIconButton("import", FontAwesomeIcon.FileDownload, "Import Pose"))
+        if(ImBrio.FontIconButton("import", FontAwesomeIcon.FileDownload, "导入姿势"))
         {
             ImGui.OpenPopup("DrawImportPoseMenuPopup");
         }
@@ -60,35 +60,35 @@ public class PosingWidget(PosingCapability capability) : Widget<PosingCapability
 
         ImGui.SameLine();
 
-        if(ImBrio.FontIconButton("export", FontAwesomeIcon.Save, "Save Pose"))
+        if(ImBrio.FontIconButton("export", FontAwesomeIcon.Save, "保存姿势"))
             ImGui.OpenPopup("DrawExportPoseMenuPopup");
 
         FileUIHelpers.DrawExportPoseMenuPopup(Capability);
 
         ImBrio.VerticalSeparator(24, 1);
 
-        if(ImBrio.FontIconButton("undo", FontAwesomeIcon.Reply, "Undo", Capability.CanUndo) || (InputManagerService.ActionKeysPressedLastFrame(InputAction.Posing_Undo) && Capability.CanUndo))
+        if(ImBrio.FontIconButton("undo", FontAwesomeIcon.Reply, "撤销", Capability.CanUndo) || (InputManagerService.ActionKeysPressedLastFrame(InputAction.Posing_Undo) && Capability.CanUndo))
         {
             Capability.Undo();
         }
 
         ImGui.SameLine();
 
-        if(ImBrio.FontIconButton("redo", FontAwesomeIcon.Share, "Redo", Capability.CanRedo) || (InputManagerService.ActionKeysPressedLastFrame(InputAction.Posing_Redo) && Capability.CanRedo))
+        if(ImBrio.FontIconButton("redo", FontAwesomeIcon.Share, "重做", Capability.CanRedo) || (InputManagerService.ActionKeysPressedLastFrame(InputAction.Posing_Redo) && Capability.CanRedo))
         {
             Capability.Redo();
         }
 
         ImBrio.VerticalSeparator(24, 1);
 
-        if(ImBrio.FontIconButton("flipButton", FontAwesomeIcon.Repeat, "Mirror Pose"))
+        if(ImBrio.FontIconButton("flipButton", FontAwesomeIcon.Repeat, "镜像姿势"))
         {
             Capability.MirrorPose();
         }
 
         ImGui.SameLine();
 
-        if(ImBrio.ToggelFontIconButton("freezeActor", FontAwesomeIcon.Snowflake, new Vector2(0), timelineCapability.SpeedMultiplier == 0, tooltip: timelineCapability.SpeedMultiplierOverride == 0 ? "Un-Freeze Character" : "Freeze Character") || InputManagerService.ActionKeysPressedLastFrame(InputAction.Posing_Freeze))
+        if(ImBrio.ToggelFontIconButton("freezeActor", FontAwesomeIcon.Snowflake, new Vector2(0), timelineCapability.SpeedMultiplier == 0, tooltip: timelineCapability.SpeedMultiplierOverride == 0 ? "解冻角色" : "冻结角色") || InputManagerService.ActionKeysPressedLastFrame(InputAction.Posing_Freeze))
         {
             if(timelineCapability.SpeedMultiplierOverride == 0)
                 timelineCapability.ResetOverallSpeedOverride();
@@ -97,7 +97,7 @@ public class PosingWidget(PosingCapability capability) : Widget<PosingCapability
         }
         ImGui.SameLine();
 
-        if(ImBrio.FontIconButtonRight("reset", FontAwesomeIcon.Undo, 1, "Reset Pose", Capability.HasOverride()))
+        if(ImBrio.FontIconButtonRight("reset", FontAwesomeIcon.Undo, 1, "重置姿势", Capability.HasOverride()))
         {
             ImGui.OpenPopup("widget_reset_pose_popup");
         }
@@ -125,7 +125,7 @@ public class PosingWidget(PosingCapability capability) : Widget<PosingCapability
         {
             {
                 var buttonSize = new Vector2(155 * ImGuiHelpers.GlobalScale, 0);
-                if(ImBrio.IconButtonWithText(FontAwesomeIcon.Undo, "Reset Pose", buttonSize))
+                if(ImBrio.IconButtonWithText(FontAwesomeIcon.Undo, "重置姿势", buttonSize))
                 {
                     Capability.Reset(false, false);
                     ImGui.CloseCurrentPopup();
@@ -133,7 +133,7 @@ public class PosingWidget(PosingCapability capability) : Widget<PosingCapability
 
                 using(ImRaii.Disabled(!Capability.HasOverride(Capability.SkeletonPosing.FilterNonFaceBones)))
                 {
-                    if(ImBrio.IconButtonWithText(FontAwesomeIcon.ChildReaching, "Reset Body", buttonSize))
+                    if(ImBrio.IconButtonWithText(FontAwesomeIcon.ChildReaching, "重置身体", buttonSize))
                     {
                         Capability.Snapshot(false, reconcile: false);
                         Capability.SkeletonPosing.PoseInfo.Clear(Capability.SkeletonPosing.FilterNonFaceBones);
@@ -143,7 +143,7 @@ public class PosingWidget(PosingCapability capability) : Widget<PosingCapability
 
                 using(ImRaii.Disabled(!Capability.HasOverride(Capability.SkeletonPosing.FilterFaceBones)))
                 {
-                    if(ImBrio.IconButtonWithText(FontAwesomeIcon.Smile, "Reset Face", buttonSize))
+                    if(ImBrio.IconButtonWithText(FontAwesomeIcon.Smile, "重置面部", buttonSize))
                     {
                         Capability.SkeletonPosing.PoseInfo.Clear(Capability.SkeletonPosing.FilterFaceBones);
                         ImGui.CloseCurrentPopup();

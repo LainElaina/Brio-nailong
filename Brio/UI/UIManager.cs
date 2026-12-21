@@ -350,7 +350,7 @@ public class UIManager : IDisposable
 
         GC.SuppressFinalize(this);
     }
-
+    
     public IDalamudTextureWrap LoadImage(byte[] data)
     {
         var imgTask = _textureProvider.CreateFromImageAsync(data);

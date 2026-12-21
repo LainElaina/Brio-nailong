@@ -5,7 +5,7 @@ namespace Brio.Entities.Core;
 
 public class WorldEntity : Entity
 {
-    public override string FriendlyName => "World";
+    public override string FriendlyName => "世界";
     public override FontAwesomeIcon Icon => FontAwesomeIcon.EarthOceania;
     public override bool IsAttached => true;
 
@@ -18,6 +18,6 @@ public class WorldEntity : Entity
 
     public override void OnAttached()
     {
-        //AddCapability(ActivatorUtilities.CreateInstance<WorldCapability>(_serviceProvider, this));
+        //AddCapability(ActivatorUtilities.CreateInstance<世界Capability>(_serviceProvider, this));
     }
 }

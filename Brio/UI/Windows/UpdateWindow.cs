@@ -32,7 +32,7 @@ public class UpdateWindow : Window
     private readonly List<string> _supporters = [];
     private readonly List<string> _contributors = [];
 
-    public UpdateWindow() : base($"   {Brio.Name} CHANGLOG [{ConfigurationService.Instance.Version}]###brio_welcomewindow", ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoCollapse | ImGuiWindowFlags.NoDocking | ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoDecoration)
+    public UpdateWindow() : base($"   {Brio.Name} 更新日志 [{ConfigurationService.Instance.Version}]###brio_welcomewindow", ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoCollapse | ImGuiWindowFlags.NoDocking | ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoDecoration)
     {
         Namespace = "brio_welcomewindow_namespace";
 
@@ -149,12 +149,12 @@ public class UpdateWindow : Window
         ImGui.SetCursorPosY(ImGui.GetCursorPosY() + 5);
 
         using(ImRaii.PushColor(ImGuiCol.Button, new Vector4(0, 224, 148, 200) / 255))
-            if(ImGui.Button("Support on KoFi", buttonSize))
+            if(ImGui.Button("在 Ko-Fi 支持", buttonSize))
                 Process.Start(new ProcessStartInfo { FileName = "https://ko-fi.com/minmoosexiv", UseShellExecute = true });
         ImGui.SameLine();
 
         using(ImRaii.PushColor(ImGuiCol.Button, new Vector4(65, 90, 240, 200) / 255))
-            if(ImGui.Button("Brio Community Discord", buttonSize))
+            if(ImGui.Button("在 KoFi 上支持我们", buttonSize))
                 Process.Start(new ProcessStartInfo { FileName = "https://discord.gg/GCb4srgEaH ", UseShellExecute = true });
         ImGui.SameLine();
 
@@ -164,13 +164,13 @@ public class UpdateWindow : Window
         ImGui.SameLine();
 
         using(ImRaii.PushColor(ImGuiCol.Button, new Vector4(29, 161, 242, 200) / 255))
-            if(ImGui.Button("More Links", buttonSize))
+            if(ImGui.Button("更多链接", buttonSize))
                 Process.Start(new ProcessStartInfo { FileName = "https://etheirystools.carrd.co", UseShellExecute = true });
 
         ImBrio.VerticalPadding(10);
 
         // Selector
-        ImBrio.ButtonSelectorStrip("brio_changelog_selector", new Vector2(ImBrio.GetRemainingWidth(), ImBrio.GetLineHeight()), ref selected, [" Changelog ", "Supporters & Contributors"]);
+        ImBrio.ButtonSelectorStrip("brio_changelog_selector", new Vector2(ImBrio.GetRemainingWidth(), ImBrio.GetLineHeight()), ref selected, [" 更新日志 ", "支持者与贡献者"]);
 
         if(selected == 0)
         {
@@ -202,14 +202,14 @@ public class UpdateWindow : Window
         else
         {
             ImBrio.VerticalPadding(5);
-            ImGui.Text("Maintained & Developed by: Minmoose. Originally Developed by: Asgard. Happy Posing!");
+            ImGui.Text("维护与开发: Minmoose. 原始开发者: Asgard. 祝您玩地愉快!");
             ImBrio.VerticalPadding(10);
 
             DrawSupporters();
         }
 
         ImGui.SetCursorPosX((ImGui.GetWindowSize().Y - CloseButtonWidth) / 2);
-        if(ImBrio.HoldButton("updateWindowClose", "Close", FontAwesomeIcon.SquareXmark, 0.0f, new Vector2(CloseButtonWidth, 0), centerTest: true, tooltip: "To open this window again click the `Information` button on the Brio Scene Manager!"))
+        if(ImBrio.HoldButton("updateWindowClose", "关闭", FontAwesomeIcon.SquareXmark, 0.0f, new Vector2(CloseButtonWidth, 0), centerTest: true, tooltip: "点击 Brio 场景管理器上的 `信息` 按钮以再次打开此窗口！"))
         {
             IsOpen = false;
         }
@@ -261,8 +261,8 @@ public class UpdateWindow : Window
         {
             if(leftGearGroup.Success)
             {
-                ImGui.Text("An enormous thank you to the following,");
-                ImGui.Text("people for their support on KoFi / Patreon!");
+                ImGui.Text("衷心感谢以下");
+                ImGui.Text("在 Ko-Fi / Patreon 上支持我们的朋友！");
 
                 ImBrio.VerticalPadding(5);
 
@@ -279,8 +279,8 @@ public class UpdateWindow : Window
         {
             if(rightGearGroup.Success)
             {
-                ImGui.Text("And another enormous thank you to the following,");
-                ImGui.Text("people for their contributions to Brio!");
+                ImGui.Text("还要衷心感谢以下");
+                ImGui.Text("对 Brio 做出贡献的朋友！");
 
                 ImBrio.VerticalPadding(5);
 

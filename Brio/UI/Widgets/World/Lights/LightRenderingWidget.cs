@@ -5,7 +5,7 @@ namespace Brio.UI.Widgets.World.Lights;
 
 public class LightRenderingWidget(LightRenderingCapability lightRenderingCapability) : Widget<LightRenderingCapability>(lightRenderingCapability)
 {
-    public override string HeaderName => "Light Properties";
+    public override string HeaderName => "灯光属性";
 
     public override WidgetFlags Flags => WidgetFlags.CanHide;
 }

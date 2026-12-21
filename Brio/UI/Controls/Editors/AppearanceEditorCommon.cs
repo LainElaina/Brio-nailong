@@ -30,11 +30,20 @@ public static class AppearanceEditorCommon
 
     private static readonly NpcSelector _globalNpcSelector = new("global_npc_selector");
 
-    private const string _collectionLabel = "Collection";
-    private const string _collectionLabelDesign = "Design";
-    private const string _collectionLabelProfile = "Profile";
+    private const string _collectionLabel = "合集";
+    private const string _collectionLabelDesign = "设计";
+    private const string _collectionLabelProfile = "配置";
 
-    private static float _lableWidth => ImGui.CalcTextSize(_collectionLabel).X - (44 * ImGuiHelpers.GlobalScale) + 110;
+    private static void SetSwitcherComboWidth(string label)
+    {
+        var style = ImGui.GetStyle();
+        var reserved = ImGui.CalcTextSize(label).X
+            + style.ItemInnerSpacing.X
+            + style.ItemSpacing.X
+            + (25 * ImGuiHelpers.GlobalScale);
+
+        ImGui.SetNextItemWidth(-reserved);
+    }
 
     //
 
@@ -57,12 +66,12 @@ public static class AppearanceEditorCommon
             capability.PenumbraService.OpenPenumbra();
         }
 
-        ImBrio.AttachToolTip("Open Penumbra");
+        ImBrio.AttachToolTip("打开 Penumbra");
         ImGui.SameLine();
 
         var currentCollection = capability.CurrentCollection;
 
-        ImGui.SetNextItemWidth(_lableWidth * ImGuiHelpers.GlobalScale);
+        SetSwitcherComboWidth(_collectionLabel);
 
         using(var combo = ImRaii.Combo(_collectionLabel, currentCollection))
         {
@@ -74,7 +83,7 @@ public static class AppearanceEditorCommon
                     _collections = capability.PenumbraService.GetCollections();
                 }
 
-                if(ImGui.InputTextWithHint($"###search", "Search", ref _search, 256))
+                if(ImGui.InputTextWithHint($"###search", "搜索", ref _search, 256))
                 {
                     _collections = capability.PenumbraService.GetCollections();
 
@@ -98,11 +107,11 @@ public static class AppearanceEditorCommon
             }
         }
 
-        ImBrio.AttachToolTip("Apply Penumbra Collection.");
+        ImBrio.AttachToolTip("应用 Penumbra 合集。");
 
         ImGui.SameLine();
 
-        if(ImBrio.FontIconButtonRight("actorappearancewidget_reset", FontAwesomeIcon.Undo, 1, "Reset Collection", capability.IsCollectionOverridden))
+        if(ImBrio.FontIconButtonRight("actorappearancewidget_reset", FontAwesomeIcon.Undo, 1, "重置合集", capability.IsCollectionOverridden))
             capability.ResetCollection();
     }
 
@@ -117,15 +126,15 @@ public static class AppearanceEditorCommon
             capability.GlamourerService.OpenGlamourer();
         }
 
-        ImBrio.AttachToolTip("Open Glamourer");
+        ImBrio.AttachToolTip("打开 Glamourer");
         ImGui.SameLine();
 
         var currentDesign = capability.CurrentDesign;
 
-        ImGui.SetNextItemWidth(_lableWidth * ImGuiHelpers.GlobalScale);
+        SetSwitcherComboWidth(_collectionLabelDesign);
 
         using(ImRaii.Disabled(capability.HasMCDF))
-        using(var combo = ImRaii.Combo(_collectionLabelDesign, "Apply Design"))
+        using(var combo = ImRaii.Combo(_collectionLabelDesign, "应用设计"))
         {
             if(combo.Success)
             {
@@ -135,7 +144,7 @@ public static class AppearanceEditorCommon
                     _collections = capability.GlamourerService.GetDesignList();
                 }
 
-                if(ImGui.InputTextWithHint($"###search", "Search", ref _search, 256))
+                if(ImGui.InputTextWithHint($"###search", "搜索", ref _search, 256))
                 {
                     _collections = capability.GlamourerService.GetDesignList();
 
@@ -166,14 +175,14 @@ public static class AppearanceEditorCommon
         }
 
         if(capability.HasMCDF)
-            ImBrio.AttachToolTip("Unable to apply Glamourer Design while a MCDF is applied!");
+            ImBrio.AttachToolTip("已应用 MCDF 时无法应用 Glamourer 设计！");
         else
-            ImBrio.AttachToolTip("Apply Glamourer Design.");
+            ImBrio.AttachToolTip("应用 Glamourer 设计。");
 
         ImGui.SameLine();
 
         using(ImRaii.Disabled(capability.HasMCDF))
-            if(ImBrio.FontIconButtonRight("actorappearancewidget_DesignReset", FontAwesomeIcon.Undo, 1, "Reset Design"))
+            if(ImBrio.FontIconButtonRight("actorappearancewidget_DesignReset", FontAwesomeIcon.Undo, 1, "重置设计"))
                 capability.ResetDesign();
 
     }
@@ -191,10 +200,10 @@ public static class AppearanceEditorCommon
             capability.CustomizePlusService.OpenCustomizePlus();
         }
 
-        ImBrio.AttachToolTip("Open Customize+");
+        ImBrio.AttachToolTip("打开 Customize+");
         ImGui.SameLine();
 
-        ImGui.SetNextItemWidth(_lableWidth * ImGuiHelpers.GlobalScale);
+        SetSwitcherComboWidth(_collectionLabelProfile);
 
         if(capability.SelectedDesign.name is null)
         {
@@ -211,16 +220,16 @@ public static class AppearanceEditorCommon
                     _isProfileOpen = true;
                     _profiles = [.. capability.CustomizePlusService.GetProfiles()];
 
-                    _profiles.Add(new IPCProfileDataTuple { Name = "None", UniqueId = Guid.Empty });
+                    _profiles.Add(new IPCProfileDataTuple { Name = "无", UniqueId = Guid.Empty });
 
                     if(capability.SelectedDesign.id is null)
                         capability.SetSelectedProfile();
                 }
 
-                if(ImGui.InputTextWithHint($"###search", "Search", ref _search, 256))
+                if(ImGui.InputTextWithHint($"###search", "搜索", ref _search, 256))
                 {
                     _profiles = [.. capability.CustomizePlusService.GetProfiles()];
-                    _profiles.Add(new IPCProfileDataTuple { Name = "None", UniqueId = Guid.Empty });
+                    _profiles.Add(new IPCProfileDataTuple { Name = "无", UniqueId = Guid.Empty });
 
                     _profiles = [.. _profiles.Where(profile => profile.Name.Contains(_search, StringComparison.OrdinalIgnoreCase))];
 
@@ -240,7 +249,7 @@ public static class AppearanceEditorCommon
 
                             if(collection.UniqueId == Guid.Empty)
                             {
-                                capability.SelectedDesign = ("None", null);
+                                capability.SelectedDesign = ("无", null);
                                 capability.SetProfileToNone(true);
                             }
                             else if(string.IsNullOrEmpty(data) == false)
@@ -261,14 +270,14 @@ public static class AppearanceEditorCommon
         }
 
         if(capability.HasMCDF)
-            ImBrio.AttachToolTip("Unable to apply Customize+ profile while a MCDF is applied!");
+            ImBrio.AttachToolTip("已应用MCDF，无法应用Customize+配置！");
         else
-            ImBrio.AttachToolTip("Apply Customize+ profile.");
+            ImBrio.AttachToolTip("应用Customize+配置。");
 
         ImGui.SameLine();
 
         using(ImRaii.Disabled(capability.HasMCDF))
-            if(ImBrio.FontIconButtonRight("actorappearancewidget_ProfileReset", FontAwesomeIcon.Undo, 1, "Reset C+ Profile"))
+            if(ImBrio.FontIconButtonRight("actorappearancewidget_ProfileReset", FontAwesomeIcon.Undo, 1, "重置 C+ 配置"))
                 capability.ResetProfile();
     }
 

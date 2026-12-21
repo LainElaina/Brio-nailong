@@ -49,7 +49,7 @@ public class PosingGraphicalWindow : Window, IDisposable
     int _selectedPane = 0;
     private bool _hideControlPane = false;
 
-    public PosingGraphicalWindow(EntityManager entityManager, CameraService cameraService, PhysicsService physicsService, ConfigurationService configurationService, PosingService posingService, GPoseService gPoseService) : base($"{Brio.Name} - POSING###brio_posing_graphical_window")
+    public PosingGraphicalWindow(EntityManager entityManager, CameraService cameraService, PhysicsService physicsService, ConfigurationService configurationService, PosingService posingService, GPoseService gPoseService) : base($"{Brio.Name} - 摆姿###brio_posing_graphical_window")
     {
         Namespace = "brio_posing_graphical_namespace";
 
@@ -124,7 +124,7 @@ public class PosingGraphicalWindow : Window, IDisposable
         posing.Hover = new None();
         _closestHover = float.MaxValue;
 
-        WindowName = $"{Brio.Name} - POSING###brio_posing_graphical_window";
+        WindowName = $"{Brio.Name} - 摆姿###brio_posing_graphical_window";
 
         DrawTopBar(posing);
 
@@ -190,7 +190,7 @@ public class PosingGraphicalWindow : Window, IDisposable
         ImGui.SameLine();
         ImBrio.HorizontalPadding(5);
 
-        if(ImBrio.ToggelButton("Freeze Physics", new Vector2(130, 0), _physicsService.IsFreezeEnabled, hoverText: _physicsService.IsFreezeEnabled ? "Un-Freeze Physics" : "Freeze Physics"))
+        if(ImBrio.ToggelButton("冻结物理", new Vector2(130, 0), _physicsService.IsFreezeEnabled, hoverText: _physicsService.IsFreezeEnabled ? "解冻物理" : "冻结物理"))
         {
             _physicsService.FreezeToggle();
         }
@@ -199,7 +199,7 @@ public class PosingGraphicalWindow : Window, IDisposable
 
         if(_entityManager.TryGetCapabilityFromSelectedEntity<ActionTimelineCapability>(out var capability, considerParents: true))
         {
-            if(ImBrio.ToggelButton("Freeze Character", new Vector2(130, 0), capability.SpeedMultiplier == 0, hoverText: capability.SpeedMultiplierOverride == 0 ? "Un-Freeze Character" : "Freeze Character") || InputManagerService.ActionKeysPressedLastFrame(InputAction.Posing_Freeze))
+            if(ImBrio.ToggelButton("冻结角色", new Vector2(130, 0), capability.SpeedMultiplier == 0, hoverText: capability.SpeedMultiplierOverride == 0 ? "解冻角色" : "冻结角色") || InputManagerService.ActionKeysPressedLastFrame(InputAction.Posing_Freeze))
             {
                 if(capability.SpeedMultiplierOverride == 0)
                     capability.ResetOverallSpeedOverride();
@@ -219,7 +219,7 @@ public class PosingGraphicalWindow : Window, IDisposable
             posing.OverlayOpen = !posing.OverlayOpen;
 
         if(ImGui.IsItemHovered())
-            ImGui.SetTooltip(posing.OverlayOpen ? "Close Overlay" : "Show Overlay");
+            ImGui.SetTooltip(posing.OverlayOpen ? "关闭叠加层" : "显示叠加层");
 
         ImGui.SameLine();
 
@@ -230,7 +230,7 @@ public class PosingGraphicalWindow : Window, IDisposable
         }
 
         if(ImGui.IsItemHovered())
-            ImGui.SetTooltip(posing.TransformWindowOpen ? "Close Transform Window" : "Show Transform Window");
+            ImGui.SetTooltip(posing.TransformWindowOpen ? "关闭变换窗口" : "显示变换窗口");
 
         ImGui.SameLine();
 
@@ -238,7 +238,7 @@ public class PosingGraphicalWindow : Window, IDisposable
             ImGui.OpenPopup("graphic_bone_search_popup");
 
         if(ImGui.IsItemHovered())
-            ImGui.SetTooltip("Bone Search");
+            ImGui.SetTooltip("骨骼搜索");
 
         using(var popup = ImRaii.Popup("graphic_bone_search_popup"))
         {
@@ -257,7 +257,7 @@ public class PosingGraphicalWindow : Window, IDisposable
         }
 
         if(ImGui.IsItemHovered())
-            ImGui.SetTooltip("Undo");
+            ImGui.SetTooltip("撤销");
 
         ImGui.SameLine();
 
@@ -268,7 +268,7 @@ public class PosingGraphicalWindow : Window, IDisposable
         }
 
         if(ImGui.IsItemHovered())
-            ImGui.SetTooltip("Redo");
+            ImGui.SetTooltip("重做");
 
         ImBrio.VerticalSeparator(24);
 
@@ -279,7 +279,7 @@ public class PosingGraphicalWindow : Window, IDisposable
         }
 
         if(ImGui.IsItemHovered())
-            ImGui.SetTooltip("Reset Pose");
+            ImGui.SetTooltip("重置姿势");
 
         ImBrio.VerticalSeparator(24);
 
@@ -290,12 +290,12 @@ public class PosingGraphicalWindow : Window, IDisposable
         }
 
         if(ImGui.IsItemHovered())
-            ImGui.SetTooltip(_hideControlPane ? "Show Control Pane" : "Hide Control Pane");
+            ImGui.SetTooltip(_hideControlPane ? "显示控制面板" : "隐藏控制面板");
 
         ImGui.Separator();
     }
 
-    private readonly string[] _bonePages = ["Body", "Face"];
+    private readonly string[] _bonePages = ["身体页面", "脸部页面"];
     private void DrawPageSwitcher(PosingCapability posing)
     {
         float switcherWidth = ImBrio.GetRemainingWidth();
@@ -307,7 +307,7 @@ public class PosingGraphicalWindow : Window, IDisposable
             ImGui.OpenPopup("graphic_options_popup");
 
         if(ImGui.IsItemHovered())
-            ImGui.SetTooltip("Options");
+            ImGui.SetTooltip("选项");
 
         using(var popup = ImRaii.Popup("graphic_options_popup"))
         {
@@ -323,14 +323,14 @@ public class PosingGraphicalWindow : Window, IDisposable
         if(posing.SkeletonPosing.CharacterIsIVCS)
         {
             bool showGenitalia = _configurationService.Configuration.Posing.ShowGenitaliaInAdvancedPoseWindow;
-            if(ImGui.Checkbox("Show Genitalia", ref showGenitalia))
+            if(ImGui.Checkbox("显示生殖器", ref showGenitalia))
             {
                 _configurationService.Configuration.Posing.ShowGenitaliaInAdvancedPoseWindow = showGenitalia;
             }
         }
 
         var swapped = _configurationService.Configuration.Posing.GraphicalSidesSwapped;
-        if(ImGui.Checkbox("Swap Sides", ref swapped))
+        if(ImGui.Checkbox("交换", ref swapped))
         {
             _configurationService.Configuration.Posing.GraphicalSidesSwapped = swapped;
         }
@@ -366,7 +366,7 @@ public class PosingGraphicalWindow : Window, IDisposable
             if(ImGui.Button($"{FontAwesomeIcon.MinusSquare.ToIconString()}###bone_clear_selected", new Vector2(width, 0)))
                 posing.ClearSelection();
         }
-        ImBrio.AttachToolTip("Clear Selection");
+        ImBrio.AttachToolTip("清除选择");
 
 
         ImGui.SameLine();
@@ -382,13 +382,13 @@ public class PosingGraphicalWindow : Window, IDisposable
             if(ImGui.Button($"{FontAwesomeIcon.LevelUpAlt.ToIconString()}###bone_select_parent", new Vector2(width, 0)))
                 posing.SetBoneSelection(new BonePoseInfoId(parentBone!.Name, parentBone!.PartialId, PoseInfoSlot.Character), false);
         }
-        ImBrio.AttachToolTip("Select Parent");
+        ImBrio.AttachToolTip("选择父级");
 
         ImGui.SameLine();
 
         PosingEditorCommon.DrawMirrorModeSelect(posing, new Vector2(width, 0));
 
-        var boneName = posing.IsMultiSelecting ? "Multiple Selected" : posing.Selected.DisplayName;
+        var boneName = posing.IsMultiSelecting ? "多选" : posing.Selected.DisplayName;
         ImBrio.SeparatorText($"[{boneName}]");
     }
 
@@ -396,14 +396,14 @@ public class PosingGraphicalWindow : Window, IDisposable
     {
         var buttonSize = new Vector2((ImGui.GetContentRegionAvail().X / 2.0f) - (ImGui.GetStyle().FramePadding.X * 2) + 2, 0);
 
-        if(ImBrio.Button("Import##import_pose", FontAwesomeIcon.FileDownload, buttonSize))
+        if(ImBrio.Button("导入##import_pose", FontAwesomeIcon.FileDownload, buttonSize))
             ImGui.OpenPopup("DrawImportPoseMenuPopup");
 
         FileUIHelpers.DrawImportPoseMenuPopup("posingGraphicalWindow", posing, true);
 
         ImGui.SameLine();
 
-        if(ImBrio.Button("Export##export_pose", FontAwesomeIcon.Save, buttonSize))
+        if(ImBrio.Button("导出##export_pose", FontAwesomeIcon.Save, buttonSize))
             ImGui.OpenPopup("DrawExportPoseMenuPopup");
 
         FileUIHelpers.DrawExportPoseMenuPopup(posing);
@@ -466,7 +466,7 @@ public class PosingGraphicalWindow : Window, IDisposable
             _posingService.CoordinateMode = _posingService.CoordinateMode == PosingCoordinateMode.Local ? PosingCoordinateMode.World : PosingCoordinateMode.Local;
 
         if(ImGui.IsItemHovered())
-            ImGui.SetTooltip(_posingService.CoordinateMode == PosingCoordinateMode.World ? "Switch to Local" : "Switch to World");
+            ImGui.SetTooltip(_posingService.CoordinateMode == PosingCoordinateMode.World ? "切换为本地坐标" : "切换为世界坐标");
 
         Vector2 gizmoSize = new(ImGui.GetContentRegionAvail().X, ImGui.GetContentRegionAvail().X);
 
@@ -533,8 +533,8 @@ public class PosingGraphicalWindow : Window, IDisposable
 
         if(appearance.IsHuman is false)
         {
-            ImGui.Text("Graphical posing is only available for humanoid characters.");
-            if(ImGui.Button("Make Human"))
+            ImGui.Text("图像姿势仅适用于人形角色。");
+            if(ImGui.Button("转换为人类"))
                 appearance.MakeHuman();
 
             ImGui.PopStyleVar(1);
@@ -551,7 +551,7 @@ public class PosingGraphicalWindow : Window, IDisposable
             {
                 if(_selectedPane == 0)
                 {
-                    DrawBoneSection("body", true, posing, BoneCategory.Body);
+                    DrawBoneSection("body", true, posing, BoneCategory.身体页面);
                 }
             }
         }
@@ -564,7 +564,7 @@ public class PosingGraphicalWindow : Window, IDisposable
             {
                 if(child.Success)
                 {
-                    DrawBoneSection("armor", true, posing, BoneCategory.Body);
+                    DrawBoneSection("armor", true, posing, BoneCategory.身体页面);
                 }
             }
 
@@ -617,34 +617,34 @@ public class PosingGraphicalWindow : Window, IDisposable
                         case Races.Roegadyn:
                         case Races.Lalafel:
                         case Races.AuRa:
-                            DrawBoneSection("human_head", true, posing, BoneCategory.Body);
+                            DrawBoneSection("human_head", true, posing, BoneCategory.身体页面);
                             break;
 
                         case Races.Miqote:
-                            DrawBoneSection("miqote_head", true, posing, BoneCategory.Body);
+                            DrawBoneSection("miqote_head", true, posing, BoneCategory.身体页面);
                             break;
 
                         case Races.Hrothgar:
-                            DrawBoneSection("hrothgar_head", true, posing, BoneCategory.Body);
+                            DrawBoneSection("hrothgar_head", true, posing, BoneCategory.身体页面);
                             break;
 
                         case Races.Viera:
                             switch(currentAppearance.Customize.RaceFeatureType)
                             {
                                 case 1:
-                                    DrawBoneSection("viera_head_a", true, posing, BoneCategory.Body);
+                                    DrawBoneSection("viera_head_a", true, posing, BoneCategory.身体页面);
                                     break;
                                 case 2:
-                                    DrawBoneSection("viera_head_b", true, posing, BoneCategory.Body);
+                                    DrawBoneSection("viera_head_b", true, posing, BoneCategory.身体页面);
                                     break;
                                 case 3:
-                                    DrawBoneSection("viera_head_c", true, posing, BoneCategory.Body);
+                                    DrawBoneSection("viera_head_c", true, posing, BoneCategory.身体页面);
                                     break;
                                 case 4:
-                                    DrawBoneSection("viera_head_d", true, posing, BoneCategory.Body);
+                                    DrawBoneSection("viera_head_d", true, posing, BoneCategory.身体页面);
                                     break;
                                 default:
-                                    DrawBoneSection("viera_head_a", true, posing, BoneCategory.Body);
+                                    DrawBoneSection("viera_head_a", true, posing, BoneCategory.身体页面);
                                     break;
                             }
                             break;
@@ -913,7 +913,7 @@ public class PosingGraphicalWindow : Window, IDisposable
         _gPoseService.OnGPoseStateChange -= OnGPoseStateChanged;
     }
 
-    private enum BoneCategory { Body, Hand, Minor }
+    private enum BoneCategory { 身体页面, Hand, Minor }
 
     private record class DrawBoneEntry(PosingSelectionType Id, Vector2 Position, float Scale, BoneCategory Category);
 

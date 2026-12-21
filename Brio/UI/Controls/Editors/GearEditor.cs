@@ -39,25 +39,25 @@ public class GearEditor()
 
         didChange |= DrawReset(ref currentAppearance, originalAppearance);
 
-        if(ImBrio.FontIconButton("erase_equipment", FontAwesomeIcon.Eraser, "Remove all Equipment"))
+        if(ImBrio.FontIconButton("erase_equipment", FontAwesomeIcon.Eraser, "移除所有装备"))
         {
             _capability.RemoveAllEquipment();
         }
 
         ImGui.SameLine();
-        if(ImBrio.FontIconButton("apply_smallclothes", FontAwesomeIcon.UserShield, "Equip NPC Smallclothes"))
+        if(ImBrio.FontIconButton("apply_smallclothes", FontAwesomeIcon.UserShield, "装备NPC内衣"))
         {
             _capability.ApplySmallclothes();
         }
 
         ImGui.SameLine();
-        if(ImBrio.FontIconButton("apply_emperors", FontAwesomeIcon.UserNinja, "Equip Emperor's Set"))
+        if(ImBrio.FontIconButton("apply_emperors", FontAwesomeIcon.UserNinja, "装备皇帝新衣套装"))
         {
             _capability.ApplyEmperors();
         }
 
         ImGui.SameLine();
-        if(ImBrio.FontIconButton("apply_invisibleclothes", FontAwesomeIcon.LowVision, "Equip Invisible Clothes"))
+        if(ImBrio.FontIconButton("apply_invisibleclothes", FontAwesomeIcon.LowVision, "装备隐形服装"))
         {
             _capability.ApplyInvisibleClothes();
         }
@@ -70,7 +70,7 @@ public class GearEditor()
         {
             if(leftGearGroup.Success)
             {
-                if(ImGui.Checkbox("Replaces Main Hand with a Prop###weaponsprops", ref _mainProp))
+                if(ImGui.Checkbox("将主手替换为道具###weaponsprops", ref _mainProp))
                 {
                     if(_mainProp == false)
                         currentAppearance.Weapons.MainHand = originalAppearance.Weapons.MainHand;
@@ -79,7 +79,7 @@ public class GearEditor()
                     didChange |= true;
                 }
                 if(ImGui.IsItemHovered())
-                    ImGui.SetTooltip("Replace main weapon with a prop.");
+                    ImGui.SetTooltip("将主武器替换为道具。");
 
                 ImGui.Spacing();
 
@@ -102,7 +102,7 @@ public class GearEditor()
         {
             if(rightGearGroup.Success)
             {
-                if(ImGui.Checkbox("Replaces Off-Hand with a Prop###offweaponsprops", ref _offHandProp))
+                if(ImGui.Checkbox("将副手替换为道具###offweaponsprops", ref _offHandProp))
                 {
                     if(_offHandProp == false)
                         currentAppearance.Weapons.OffHand = originalAppearance.Weapons.OffHand;
@@ -113,7 +113,7 @@ public class GearEditor()
                 }
 
                 if(ImGui.IsItemHovered())
-                    ImGui.SetTooltip("Replaces the off-hand weapon with a prop.");
+                    ImGui.SetTooltip("将副手武器替换为道具。");
 
                 ImGui.Spacing();
 
@@ -138,7 +138,7 @@ public class GearEditor()
 
         var resetTo = ImGui.GetCursorPos();
         bool equipChanged = !currentAppearance.Equipment.Equals(originalAppearance.Equipment) || !currentAppearance.Weapons.Equals(originalAppearance.Weapons) || !currentAppearance.Runtime.Equals(originalAppearance.Runtime);
-        if(ImBrio.FontIconButtonRight("reset_equipment", FontAwesomeIcon.Undo, 1, "Reset Equipment", equipChanged))
+        if(ImBrio.FontIconButtonRight("reset_equipment", FontAwesomeIcon.Undo, 1, "重置装备", equipChanged))
         {
             currentAppearance.Equipment = originalAppearance.Equipment;
             currentAppearance.Weapons = originalAppearance.Weapons;
@@ -165,17 +165,17 @@ public class GearEditor()
 
         var (dye0Id, dye0Name, dye0Color) = dye0Union.Match(
             dye => ((byte)dye.RowId, dye.Name.ToString(), ImBrio.ARGBToABGR(dye.Color)),
-            none => ((byte)0, "None", (uint)0x0)
+            none => ((byte)0, "无", (uint)0x0)
         );
 
         var (dye1Id, dye1Name, dye1Color) = dye1Union.Match(
             dye => ((byte)dye.RowId, dye.Name.ToString(), ImBrio.ARGBToABGR(dye.Color)),
-            none => ((byte)0, "None", (uint)0x0)
+            none => ((byte)0, "无", (uint)0x0)
         );
 
         using(ImRaii.PushId(slot.ToString()))
         {
-            ImGui.Text($"{slot}: {model?.Name ?? "Unknown"}");
+            ImGui.Text($"{slot}: {model?.Name ?? "未知"}");
 
             if(ImBrio.BorderedGameIcon("##icon", model?.Icon ?? 0, fallback, size: IconSize))
             {
@@ -222,7 +222,7 @@ public class GearEditor()
                     {
                         ImGui.SameLine();
                         bool isHidden = appearance.Runtime.IsHatHidden;
-                        if(ImBrio.FontIconButton("hidehat", isHidden ? FontAwesomeIcon.Eye : FontAwesomeIcon.EyeSlash, isHidden ? "Show" : "Hide", bordered: false))
+                        if(ImBrio.FontIconButton("hidehat", isHidden ? FontAwesomeIcon.Eye : FontAwesomeIcon.EyeSlash, isHidden ? "显示" : "隐藏", bordered: false))
                         {
                             appearance.Runtime.IsHatHidden = !isHidden;
                             didChange |= true;
@@ -231,7 +231,7 @@ public class GearEditor()
                         ImGui.SameLine();
 
                         bool isToggled = appearance.Runtime.IsVisorToggled;
-                        if(ImBrio.FontIconButton("visor", FontAwesomeIcon.Mask, "Visor", bordered: false, textColor: isToggled ? 0xFF555555 : null))
+                        if(ImBrio.FontIconButton("visor", FontAwesomeIcon.Mask, "面甲", bordered: false, textColor: isToggled ? 0xFF555555 : null))
                         {
                             appearance.Runtime.IsVisorToggled = !isToggled;
                             didChange |= true;
@@ -241,7 +241,7 @@ public class GearEditor()
 
                         // Icon choice inspired by anamnesis
                         bool IsEars = appearance.Runtime.IsVieraEarsHidden;
-                        if(ImBrio.FontIconButton("ears", FontAwesomeIcon.Deaf, "Viera Ears Hidden", bordered: false, textColor: IsEars ? 0xFF555555 : null))
+                        if(ImBrio.FontIconButton("ears", FontAwesomeIcon.Deaf, "隐藏维埃拉耳朵", bordered: false, textColor: IsEars ? 0xFF555555 : null))
                         {
                             appearance.Runtime.IsVieraEarsHidden = !IsEars;
                             didChange |= true;
@@ -284,7 +284,7 @@ public class GearEditor()
                         {
                             ImBrio.VerticalPadding(3);
 
-                            if(ImBrio.FontIconButton("erase_equipment_popup", FontAwesomeIcon.Eraser, "Remove Equipment"))
+                            if(ImBrio.FontIconButton("erase_equipment_popup", FontAwesomeIcon.Eraser, "移除装备"))
                             {
                                 equip = SpecialAppearances.None;
                                 didChange |= true;
@@ -292,7 +292,7 @@ public class GearEditor()
                             }
 
                             ImGui.SameLine();
-                            if(ImBrio.FontIconButton("apply_smallclothes_popup", FontAwesomeIcon.UserShield, "Equip NPC Smallclothes"))
+                            if(ImBrio.FontIconButton("apply_smallclothes_popup", FontAwesomeIcon.UserShield, "装备 NPC 小型服装"))
                             {
                                 equip = SpecialAppearances.Smallclothes;
                                 didChange |= true;
@@ -343,19 +343,19 @@ public class GearEditor()
 
         var (dye0Id, dye0Name, dye0Color) = dye0Union.Match(
             dye => ((byte)dye.RowId, dye.Name.ToString(), ImBrio.ARGBToABGR(dye.Color)),
-            none => ((byte)0, "None", (uint)0x0)
+            none => ((byte)0, "无", (uint)0x0)
         );
 
         var (dye1Id, dye1Name, dye1Color) = dye1Union.Match(
             dye => ((byte)dye.RowId, dye.Name.ToString(), ImBrio.ARGBToABGR(dye.Color)),
-            none => ((byte)0, "None", (uint)0x0)
+            none => ((byte)0, "无", (uint)0x0)
         );
 
         var model = GameDataProvider.Instance.ModelDatabase.GetModelById(equip, _weaponSlots);
 
         using(ImRaii.PushId(slot.ToString()))
         {
-            ImGui.Text($"{slot}: {model?.Name ?? "Unknown"}");
+            ImGui.Text($"{slot}: {model?.Name ?? "未知"}");
 
             if(ImBrio.BorderedGameIcon("##icon", model?.Icon ?? 0, fallback, size: IconSize))
             {
@@ -410,7 +410,7 @@ public class GearEditor()
                     ImGui.SameLine();
 
                     bool isHidden = slot == ActorEquipSlot.MainHand ? appearance.Runtime.IsMainHandHidden : appearance.Runtime.IsOffHandHidden;
-                    if(ImBrio.FontIconButton("hideweap", isHidden ? FontAwesomeIcon.Eye : FontAwesomeIcon.EyeSlash, isHidden ? "Show" : "Hide", bordered: false))
+                    if(ImBrio.FontIconButton("hideweap", isHidden ? FontAwesomeIcon.Eye : FontAwesomeIcon.EyeSlash, isHidden ? "显示" : "隐藏", bordered: false))
                     {
                         if(slot == ActorEquipSlot.MainHand)
                         {
@@ -426,7 +426,7 @@ public class GearEditor()
                     if(slot == ActorEquipSlot.MainHand)
                     {
                         ImGui.SameLine();
-                        if(ImBrio.FontIconButton("attachweapon", FontAwesomeIcon.FistRaised, "Attach Weapon", bordered: false))
+                        if(ImBrio.FontIconButton("attachweapon", FontAwesomeIcon.FistRaised, "附加武器", bordered: false))
                         {
                             _capability.AttachWeapon();
                         }
@@ -468,7 +468,7 @@ public class GearEditor()
                         {
                             ImBrio.VerticalPadding(3);
 
-                            if(ImBrio.FontIconButton("erase_equipment_popup", FontAwesomeIcon.Eraser, "Remove Equipment"))
+                            if(ImBrio.FontIconButton("erase_equipment_popup", FontAwesomeIcon.Eraser, "移除装备"))
                             {
                                 if(slot == ActorEquipSlot.MainHand)
                                 {
@@ -521,7 +521,7 @@ public class GearEditor()
 
         using(ImRaii.PushId(slot.ToString()))
         {
-            ImGui.Text($"{slot}: {model?.Name ?? "Unknown"}");
+            ImGui.Text($"{slot}: {model?.Name ?? "未知"}");
 
             if(ImBrio.BorderedGameIcon("##icon", model?.Icon ?? 0, fallback, size: IconSize))
             {
@@ -561,7 +561,7 @@ public class GearEditor()
                     }
 
                     ImGui.SameLine();
-                    if(ImBrio.FontIconButton("attachweapon", FontAwesomeIcon.FistRaised, "Attach Weapon", bordered: false))
+                    if(ImBrio.FontIconButton("attachweapon", FontAwesomeIcon.FistRaised, "附加武器", bordered: false))
                     {
                         _capability.AttachWeapon();
                     }
@@ -598,7 +598,7 @@ public class GearEditor()
         FacewearUnion facewearUnion = new FacewearId(appearance.Facewear);
         var (facewearId, facewearName, facewearIcon) = facewearUnion.Match(
            glasses => ((ushort)glasses.RowId, glasses.Name, (uint)glasses.Icon),
-           none => ((ushort)0, "None", (uint)0x0)
+           none => ((ushort)0, "无", (uint)0x0)
        );
 
         using(ImRaii.PushId("facewear"))

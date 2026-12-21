@@ -15,7 +15,7 @@ public class TimeWeatherWidget(TimeWeatherCapability weatherCapability) : Widget
 {
     public const int DayTime = 86400 / 60;
 
-    public override string HeaderName => "Time & Weather";
+    public override string HeaderName => "时间与天气";
     public override WidgetFlags Flags => WidgetFlags.DefaultOpen | WidgetFlags.DrawBody;
 
     private static readonly WeatherSelector _weatherSelector = new("global_weather_selector");
@@ -37,26 +37,26 @@ public class TimeWeatherWidget(TimeWeatherCapability weatherCapability) : Widget
 
         var dateTime = new DateTime().AddMinutes(minuteOfDay);
 
-        if(ImBrio.SeparatorTextButton("Time of Day", isTimeFrozen ? FontAwesomeIcon.Unlock : FontAwesomeIcon.Lock, isTimeFrozen ? "Unlock Time" : "Lock Time"))
+        if(ImBrio.SeparatorTextButton("时间", isTimeFrozen ? FontAwesomeIcon.Unlock : FontAwesomeIcon.Lock, isTimeFrozen ? "Unlock Time" : "Lock Time"))
         {
             isTimeFrozen = !isTimeFrozen;
         }
 
         ImBrio.CenterNextElementWithPadding(15);
         var realTime = ImGui.SliderInt("##time_real"u8, ref minuteOfDay, 0, DayTime - 1, dateTime.ToShortTimeString(), ImGuiSliderFlags.NoInput);
-        ImBrio.AttachToolTip("Time of Day");
+        ImBrio.AttachToolTip("时间");
 
         var time = false;
         var dragday = false;
         using(ImRaii.ItemWidth((ImBrio.GetRemainingWidth() / 2) - ImGui.GetStyle().ItemInnerSpacing.X))
         {
             time = ImGui.SliderInt("##time_set"u8, ref minuteOfDay, 0, DayTime - 1, "%.0f"u8);
-            ImBrio.AttachToolTip("Time of Day (In Minutes)");
+            ImBrio.AttachToolTip("一天中的时间");
 
             ImGui.SameLine();
 
             dragday = ImGui.SliderInt("##day_set"u8, ref dayOfMonth, 1, 31);
-            ImBrio.AttachToolTip("Day of Month");
+            ImBrio.AttachToolTip("日期");
         }
 
         if(realTime || time || dragday)
@@ -99,7 +99,7 @@ public class TimeWeatherWidget(TimeWeatherCapability weatherCapability) : Widget
         ImBrio.CenterNextElementWithPadding(10);
         ImBrio.VerticalPadding(5);
         ImGui.InputInt("###current_weather_input"u8, ref currentWeather, 0, 0, default, ImGuiInputTextFlags.EnterReturnsTrue);
-        ImBrio.AttachToolTip("Weather ID");
+        ImBrio.AttachToolTip("天气 ID");
 
         using(var popup = ImRaii.Popup("weather_selector"u8))
         {

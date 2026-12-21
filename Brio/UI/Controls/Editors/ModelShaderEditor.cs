@@ -33,7 +33,7 @@ public class ModelShaderEditor()
     {
         var resetTo = ImGui.GetCursorPos();
         bool shaderChange = apply.HasOverride;
-        if(ImBrio.FontIconButtonRight("reset_shaders", FontAwesomeIcon.Undo, 1, "Reset Shaders", shaderChange))
+        if(ImBrio.FontIconButtonRight("reset_shaders", FontAwesomeIcon.Undo, 1, "重置着色器", shaderChange))
         {
             apply.Reset();
             _ = _capability.Redraw();
@@ -55,7 +55,7 @@ public class ModelShaderEditor()
         }
         ImGui.SameLine();
         ImGui.SetCursorPosX(LabelStart);
-        ImGui.Text("Muscle");
+        ImGui.Text("肌肉");
 
         return didChange;
     }
@@ -64,7 +64,7 @@ public class ModelShaderEditor()
     {
         bool didChange = false;
 
-        if(AppearanceEditorCommon.DrawExtendedColor(ref original.SkinColor, "skinColor", "Skin Color"))
+        if(AppearanceEditorCommon.DrawExtendedColor(ref original.SkinColor, "skinColor", "皮肤颜色"))
         {
             apply.SkinColor = original.SkinColor;
             didChange |= true;
@@ -72,7 +72,7 @@ public class ModelShaderEditor()
         ImGui.SameLine();
 
         // This is still not working right (TODO FIX Ken)
-        if(AppearanceEditorCommon.DrawExtendedColor(ref original.MouthColor, "mouthColor", "Mouth Color"))
+        if(AppearanceEditorCommon.DrawExtendedColor(ref original.MouthColor, "mouthColor", "嘴唇颜色"))
         {
             apply.MouthColor = original.MouthColor;
             didChange |= true;
@@ -81,7 +81,7 @@ public class ModelShaderEditor()
 
         ImGui.SameLine();
         ImGui.SetCursorPosX(LabelStart);
-        ImGui.Text("Body");
+        ImGui.Text("身体");
 
         return didChange;
     }
@@ -90,14 +90,14 @@ public class ModelShaderEditor()
     {
         bool didChange = false;
 
-        if(AppearanceEditorCommon.DrawExtendedColor(ref original.LeftEyeColor, "leftEyeColor", "Left Eye Color"))
+        if(AppearanceEditorCommon.DrawExtendedColor(ref original.LeftEyeColor, "leftEyeColor", "左眼颜色"))
         {
             apply.LeftEyeColor = original.LeftEyeColor;
             didChange |= true;
         }
         ImGui.SameLine();
 
-        if(AppearanceEditorCommon.DrawExtendedColor(ref original.RightEyeColor, "rightEyeColor", "Right Eye Color"))
+        if(AppearanceEditorCommon.DrawExtendedColor(ref original.RightEyeColor, "rightEyeColor", "右眼颜色"))
         {
             apply.RightEyeColor = original.RightEyeColor;
             didChange |= true;
@@ -105,7 +105,7 @@ public class ModelShaderEditor()
 
         ImGui.SameLine();
 
-        if(AppearanceEditorCommon.DrawExtendedColor(ref original.FeatureColor, "featureColor", "Feature Color"))
+        if(AppearanceEditorCommon.DrawExtendedColor(ref original.FeatureColor, "featureColor", "特征颜色"))
         {
             apply.FeatureColor = original.FeatureColor;
             didChange |= true;
@@ -113,7 +113,7 @@ public class ModelShaderEditor()
 
         ImGui.SameLine();
         ImGui.SetCursorPosX(LabelStart);
-        ImGui.Text("Other");
+        ImGui.Text("其他");
 
         return didChange;
     }
@@ -123,14 +123,14 @@ public class ModelShaderEditor()
 
         bool didChange = false;
 
-        if(AppearanceEditorCommon.DrawExtendedColor(ref original.HairColor, "hairColor", "Hair Color"))
+        if(AppearanceEditorCommon.DrawExtendedColor(ref original.HairColor, "hairColor", "头发颜色"))
         {
             apply.HairColor = original.HairColor;
             didChange |= true;
         }
         ImGui.SameLine();
 
-        if(AppearanceEditorCommon.DrawExtendedColor(ref original.HairHighlight, "hairHighlight", "Hair Highlight"))
+        if(AppearanceEditorCommon.DrawExtendedColor(ref original.HairHighlight, "hairHighlight", "头发挑染"))
         {
             apply.HairHighlight = original.HairHighlight;
             didChange |= true;
@@ -139,7 +139,7 @@ public class ModelShaderEditor()
 
         ImGui.SameLine();
         ImGui.SetCursorPosX(LabelStart);
-        ImGui.Text("Hair");
+        ImGui.Text("头发");
 
         return didChange;
     }

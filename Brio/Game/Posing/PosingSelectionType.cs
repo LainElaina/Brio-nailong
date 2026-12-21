@@ -12,8 +12,8 @@ public partial class PosingSelectionType : OneOfBase<BonePoseInfoId, ModelTransf
 
     public string DisplayName => Match(
         bone => Localize.Get($"bones.{bone.BoneName}", bone.BoneName),
-        model => "Model Transform",
-        none => "Model Transform"
+        model => "模型变换",
+        none => "模型变换"
     );
 
     public string Subtitle => Match(

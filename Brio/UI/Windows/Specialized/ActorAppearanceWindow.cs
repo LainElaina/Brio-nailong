@@ -29,7 +29,7 @@ public class ActorAppearanceWindow : Window, IDisposable
     private ActorAppearanceCapability _capability = null!;
     private AppearanceImportOptions _importOptions = AppearanceImportOptions.All;
 
-    public ActorAppearanceWindow(EntityManager entityManager, GPoseService gPoseService, MCDFService mCDFService) : base($"{Brio.Name} - APPEARANCE###brio_character_editor_window")
+    public ActorAppearanceWindow(EntityManager entityManager, GPoseService gPoseService, MCDFService mCDFService) : base($"{Brio.Name} - 外观###brio_character_editor_window")
     {
         Namespace = "brio_character_editor_namespace";
 
@@ -73,7 +73,7 @@ public class ActorAppearanceWindow : Window, IDisposable
 
         _capability = capability;
 
-        WindowName = $"{Brio.Name} - Appearance - {capability.Entity.FriendlyName}###brio_character_editor_window";
+        WindowName = $"{Brio.Name} - 外观 - {capability.Entity.FriendlyName}###brio_character_editor_window";
 
         using(ImRaii.Disabled(capability.Entity.IsLoading))
         {
@@ -98,7 +98,7 @@ public class ActorAppearanceWindow : Window, IDisposable
 
         bool shouldSetAppearance = false;
 
-        ImBrio.ButtonSelectorStrip("appearance_filters_selector", new Vector2(ImBrio.GetRemainingWidth(), ImBrio.GetLineHeight()), ref selected, ["Equipment", "Customize"]);
+        ImBrio.ButtonSelectorStrip("appearance_filters_selector", new Vector2(ImBrio.GetRemainingWidth(), ImBrio.GetLineHeight()), ref selected, ["装备", "外貌"]);
 
         if(selected == 1)
         {
@@ -133,7 +133,7 @@ public class ActorAppearanceWindow : Window, IDisposable
                     }
                 }
             }
-            catch(Exception ex) { Brio.Log.Error(ex, "Error drawing customize pane"); }
+            catch(Exception ex) { Brio.Log.Error(ex, "绘制外貌窗格时出错"); }
         }
         else
         {
@@ -156,7 +156,7 @@ public class ActorAppearanceWindow : Window, IDisposable
     {
         var buttonSize = new Vector2(ImGui.GetContentRegionAvail().X / 3f - (ImGui.GetStyle().FramePadding.X / 2), 0);
 
-        if(ImBrio.Button("Load NPC", FontAwesomeIcon.PersonArrowDownToLine, buttonSize, centerTest: true))
+        if(ImBrio.Button("载入 NPC", FontAwesomeIcon.PersonArrowDownToLine, buttonSize, centerTest: true))
         {
             AppearanceEditorCommon.ResetNPCSelector();
             ImGui.OpenPopup("window_load_npc");
@@ -166,18 +166,18 @@ public class ActorAppearanceWindow : Window, IDisposable
 
         using(ImRaii.Disabled(!_capability.IsAppearanceOverridden))
         {
-            if(ImBrio.Button("Revert", FontAwesomeIcon.RedoAlt, buttonSize, centerTest: true))
+            if(ImBrio.Button("还原", FontAwesomeIcon.RedoAlt, buttonSize, centerTest: true))
                 _ = _capability.ResetAppearance();
         }
 
         ImGui.SameLine();
 
-        if(ImBrio.Button("Redraw", FontAwesomeIcon.PaintBrush, buttonSize, centerTest: true))
+        if(ImBrio.Button("重绘", FontAwesomeIcon.PaintBrush, buttonSize, centerTest: true))
             _ = _capability.Redraw();
 
         using(ImRaii.Disabled(!_capability.HasPenumbraIntegration && !_capability.HasCustomizePlusIntegration && !_capability.HasGlamourerIntegration))
         {
-            if(ImBrio.FontIconButton("toggle_adv_bar", isAdvancedMenuOpen ? FontAwesomeIcon.ArrowUp : FontAwesomeIcon.ArrowDown, "Toggle Advanced Menu"))
+            if(ImBrio.FontIconButton("toggle_adv_bar", isAdvancedMenuOpen ? FontAwesomeIcon.ArrowUp : FontAwesomeIcon.ArrowDown, "切换高级菜单"))
             {
                 isAdvancedMenuOpen = !isAdvancedMenuOpen;
             }
@@ -189,30 +189,30 @@ public class ActorAppearanceWindow : Window, IDisposable
         {
             using(ImRaii.Disabled(_capability.IsSelf || _capability.IsAnyMCDFLoading))
             {
-                if(ImBrio.FontIconButton("load_mcdf", FontAwesomeIcon.CloudDownloadAlt, "Load MCDF"))
+                if(ImBrio.FontIconButton("load_mcdf", FontAwesomeIcon.CloudDownloadAlt, "载入 MCDF"))
                 {
                     FileUIHelpers.ShowImportMCDFModal(_capability);
                 }
                 ImGui.SameLine();
             }
             if(_capability.IsSelf)
-                ImBrio.AttachToolTip("Can not load a MCDF on your Player Character. Spawn an Actor to load a MCDF.");
+                ImBrio.AttachToolTip("无法在玩家角色上载入 MCDF。请生成一个角色来载入 MCDF。");
             if(_capability.IsAnyMCDFLoading)
-                ImBrio.AttachToolTip("Another MCDF is loading, Please wait for it to finish.");
+                ImBrio.AttachToolTip("另一个 MCDF 正在加载，请等待它完成。");
 
             using(ImRaii.Disabled(_capability.HasMCDF))
             {
-                if(ImBrio.FontIconButton("save_mcdf", FontAwesomeIcon.CloudUploadAlt, "Save MCDF"))
+                if(ImBrio.FontIconButton("save_mcdf", FontAwesomeIcon.CloudUploadAlt, "保存 MCDF"))
                 {
                     FileUIHelpers.ShowExportMCDFModal(_capability);
                 }
                 ImGui.SameLine();
             }
             if(_capability.HasMCDF)
-                ImBrio.AttachToolTip("Can not save a MCDF of a Actor that has a MCDF loaded. Reset this Actor to save a MCDF.");
+                ImBrio.AttachToolTip("无法保存一个已经加载 MCDF 的角色。请重置这个角色来保存 MCDF。");
         }
 
-        if(ImBrio.FontIconButtonRight("import", FontAwesomeIcon.FileDownload, 2, "Import Character"))
+        if(ImBrio.FontIconButtonRight("import", FontAwesomeIcon.FileDownload, 2, "导入角色"))
             FileUIHelpers.ShowImportCharacterModal(_capability, _importOptions);
 
         ImGui.SameLine();
@@ -221,7 +221,7 @@ public class ActorAppearanceWindow : Window, IDisposable
 
         ImGui.SameLine();
 
-        if(ImBrio.FontIconButtonRight("export", FontAwesomeIcon.Save, 3, "Save Character File"))
+        if(ImBrio.FontIconButtonRight("export", FontAwesomeIcon.Save, 3, "保存角色文件"))
             FileUIHelpers.ShowExportCharacterModal(_capability);
 
         ImGui.Separator();
@@ -245,7 +245,7 @@ public class ActorAppearanceWindow : Window, IDisposable
 
     private void DrawImportOptions()
     {
-        if(ImBrio.FontIconButtonRight("import_options", FontAwesomeIcon.Cog, 1, "Import Options"))
+        if(ImBrio.FontIconButtonRight("import_options", FontAwesomeIcon.Cog, 1, "导入选项"))
             ImGui.OpenPopup("import_options_popup_appearance");
 
         using(var popup = ImRaii.Popup("import_options_popup_appearance"))
@@ -253,7 +253,7 @@ public class ActorAppearanceWindow : Window, IDisposable
             if(popup.Success)
             {
                 bool customize = _importOptions.HasFlag(AppearanceImportOptions.Customize);
-                if(ImGui.Checkbox("Customize", ref customize))
+                if(ImGui.Checkbox("外貌", ref customize))
                 {
                     if(customize)
                         _importOptions |= AppearanceImportOptions.Customize;
@@ -262,7 +262,7 @@ public class ActorAppearanceWindow : Window, IDisposable
                 }
 
                 bool gear = _importOptions.HasFlag(AppearanceImportOptions.Equipment);
-                if(ImGui.Checkbox("Gear", ref gear))
+                if(ImGui.Checkbox("装备", ref gear))
                 {
                     if(gear)
                         _importOptions |= AppearanceImportOptions.Equipment;
@@ -271,7 +271,7 @@ public class ActorAppearanceWindow : Window, IDisposable
                 }
 
                 bool weapons = _importOptions.HasFlag(AppearanceImportOptions.Weapon);
-                if(ImGui.Checkbox("Weapons", ref weapons))
+                if(ImGui.Checkbox("武器", ref weapons))
                 {
                     if(gear)
                         _importOptions |= AppearanceImportOptions.Weapon;
@@ -280,7 +280,7 @@ public class ActorAppearanceWindow : Window, IDisposable
                 }
 
                 bool extended = _importOptions.HasFlag(AppearanceImportOptions.ExtendedAppearance);
-                if(ImGui.Checkbox("Extended", ref extended))
+                if(ImGui.Checkbox("扩展数据", ref extended))
                 {
                     if(extended)
                         _importOptions |= AppearanceImportOptions.ExtendedAppearance;
@@ -289,7 +289,7 @@ public class ActorAppearanceWindow : Window, IDisposable
                 }
 
                 bool shaders = _importOptions.HasFlag(AppearanceImportOptions.Shaders);
-                if(ImGui.Checkbox("Shaders", ref shaders))
+                if(ImGui.Checkbox("着色器", ref shaders))
                 {
                     if(shaders)
                         _importOptions |= AppearanceImportOptions.Shaders;

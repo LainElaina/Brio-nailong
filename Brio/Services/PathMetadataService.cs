@@ -91,6 +91,9 @@ public class PathMetadataService
     }
     private void Load(PathTarget target, ref byte[] data)
     {
+        if(data.Length == 0)
+            return;
+
         try
         {
             var loaded = PathDatabase.Deserialize<PathStore>(data, PathStore.Magic);
@@ -101,9 +104,32 @@ public class PathMetadataService
             foreach(var entry in loaded.Entries)
                 store.Entries[entry.Key] = entry.Value;
         }
+        catch(InvalidDataException)
+        {
+            Brio.Log.Warning($"Path metadata store '{target}' is invalid or outdated; using defaults.");
+            if(target == PathTarget.User)
+                TryBackupInvalidUserStore();
+        }
         catch(Exception ex)
         {
             Brio.Log.Error(ex, $"Failed to load data for store {target}");
+        }
+    }
+
+    private void TryBackupInvalidUserStore()
+    {
+        try
+        {
+            if(!File.Exists(_userFile))
+                return;
+
+            var backup = _userFile + ".invalid.bak";
+            File.Copy(_userFile, backup, overwrite: true);
+            File.Delete(_userFile);
+        }
+        catch(Exception ex)
+        {
+            Brio.Log.Warning(ex, "Could not backup invalid user path metadata file");
         }
     }
 

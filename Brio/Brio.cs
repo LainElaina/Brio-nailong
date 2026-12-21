@@ -9,6 +9,7 @@ using Brio.Game.Core;
 using Brio.Game.Cutscene;
 using Brio.Game.GPose;
 using Brio.Game.Input;
+using Brio.Game.Penumbra;
 using Brio.Game.Posing;
 using Brio.Game.World;
 using Brio.Game.WorldObjects;
@@ -165,12 +166,14 @@ public class Brio(IDalamudPluginInterface pluginInterface) : IAsyncDalamudPlugin
         ServiceCollection serviceCollection = new();
 
         // Dalamud
+        serviceCollection.AddSingleton(dalamudServices);
         serviceCollection.AddSingleton(dalamudServices.PluginInterface);
         serviceCollection.AddSingleton(dalamudServices.Framework);
         serviceCollection.AddSingleton(dalamudServices.GameInteropProvider);
         serviceCollection.AddSingleton(dalamudServices.ClientState);
         serviceCollection.AddSingleton(dalamudServices.SigScanner);
         serviceCollection.AddSingleton(dalamudServices.ObjectTable);
+        serviceCollection.AddSingleton(dalamudServices.PlayerState);
         serviceCollection.AddSingleton(dalamudServices.DataManager);
         serviceCollection.AddSingleton(dalamudServices.SeStringEvaluator);
         serviceCollection.AddSingleton(dalamudServices.CommandManager);
@@ -225,6 +228,8 @@ public class Brio(IDalamudPluginInterface pluginInterface) : IAsyncDalamudPlugin
         // IPC
         serviceCollection.AddSingleton<IPCManager>();
         serviceCollection.AddSingleton<DynamisService>();
+        serviceCollection.AddSingleton<PenumbraManager>();
+        serviceCollection.AddSingleton<PenumbraXcpService>();
         serviceCollection.AddSingleton<PenumbraService>();
         serviceCollection.AddSingleton<GlamourerService>();
         serviceCollection.AddSingleton<CustomizePlusService>();

@@ -4,12 +4,18 @@
 
 ## 加载与回退
 
-两版保留内部标识 Brio 和 /brio 命令，以兼容既有 IPC 和配置。原版、基础版、VFX 版每次只启用一个。
+各版本保留内部标识 Brio 和 /brio 命令，以兼容既有 IPC 和配置。原版、基础版、VFX 版每次只启用一个。
 
 1. 退出集体动作，备份国服 Dalamud 配置目录内的 Brio.json 和 Brio 文件夹，保留原场景副本。首次启动可能把表情收藏写到 EmoteFavorites.json。
 2. 停用原版 Brio。在国服 Dalamud 的开发插件设置中添加所选版本解压目录下的 Brio.dll，保存后在开发插件列表启用 Brio Plus。保留同目录内的依赖、runtimes 和 tools。不要覆盖原版安装目录。
 3. 输入 /brio 打开窗口。0.8.1.0 用于验证中文界面、发型、面彩、状态图标和旧场景。0.8.2.0 包含基础版功能，另有特效拍摄和物体缩略图。
 4. 回退时先停止拍摄并退出集体动作，停用当前开发插件，移除该开发路径，改用基础版或重新启用原版。旧版可能无法识别新增的三种绑定特效，请使用旧场景副本。如需恢复旧配置，在游戏退出后还原备份。
+
+## 0.8.2.1 资源目录与动作验收
+
+- 在物体目录的世界物体、特效、场景组中分别搜索 .mdl、.avfx 和 .sgb，检查收藏和最近使用。只在测试场景生成资源。
+- 在混合动作搜索中选「技能 → 坐骑」，查魔导加农炮（技能 2434）。核对主动作 1752、起手 130 和命中 2216。若隐藏了起始动作，先关闭漏斗过滤。详见[动作与资源检索](README.md#lookup)。
+- 清空拍摄队列后分别导入待补图列表，核对特效 7,386 条、模型与场景组共 8,916 条。导入后无需启动整批拍摄。
 
 ## VFX 验收
 
@@ -37,5 +43,5 @@ $sdk = "$env:LOCALAPPDATA\Microsoft\dotnet"
 $env:PATH = "$sdk;$env:PATH"
 $env:DOTNET_ROOT = $sdk
 $test = Join-Path $env:TEMP ("BrioPlus-" + [guid]::NewGuid())
-dotnet run -c Release --project Tests/PackageCheck -- ..\release\BrioPlus-CN-0.8.2.0.zip $test (Get-Command ffmpeg.exe).Source
+dotnet run -c Release --project Tests/PackageCheck -- ..\release\BrioPlus-CN-0.8.2.1.zip $test (Get-Command ffmpeg.exe).Source
 ~~~

@@ -424,6 +424,8 @@ public sealed class PathDatabase
     }
 
     public PathIndex Models => _modelIndex;
+    public PathIndex SharedGroups { get; private init; } = PathIndex.FromLines([]);
+    public IReadOnlyList<string> MissingPreviewPaths { get; private init; } = [];
     public PathIndex Vfx => _vfxIndex;
     public PathIndex GetIndex(PathKind kind) => kind == PathKind.Vfx ? _vfxIndex : _modelIndex;
 
@@ -542,21 +544,35 @@ public sealed class PathDatabase
 
     //
 
+    private static PathsFile ReadPaths(Stream stream)
+        => System.Text.Json.JsonSerializer.Deserialize<PathsFile>(stream, new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new();
+
     public static (PathIndex Models, PathIndex Vfx) LoadIndexes(Stream stream)
     {
-        PathsFile? data = System.Text.Json.JsonSerializer.Deserialize<PathsFile>(stream, new JsonSerializerOptions() { PropertyNameCaseInsensitive = true });
-
-        if(data == null)
-            return (PathIndex.FromLines([]), PathIndex.FromLines([]));
+        var data = ReadPaths(stream);
 
         return (PathIndex.FromLines(data.MdlPaths), PathIndex.FromLines(data.AvfxPaths));
     }
 
     public static PathDatabase LoadFromGz(Stream file, PathStore pluginStore, PathStore userStore)
+        => LoadForClient(file, pluginStore, userStore, null);
+
+    public static PathDatabase LoadForClient(Stream file, PathStore pluginStore, PathStore userStore, Func<string, bool>? exists)
     {
         using var decompress = new GZipStream(file, CompressionMode.Decompress);
-        var (models, vfx) = LoadIndexes(decompress);
-        return new PathDatabase(models, vfx, pluginStore, userStore);
+        var data = ReadPaths(decompress);
+        // Only probe entries unique to the older catalog. The full list was checked against CN SqPack at import.
+        if(exists != null)
+        {
+            var absent = data.LegacyOnlyPaths.Where(path => !exists(path)).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            data.MdlPaths.RemoveAll(absent.Contains);
+            data.AvfxPaths.RemoveAll(absent.Contains);
+        }
+        return new PathDatabase(PathIndex.FromLines(data.MdlPaths), PathIndex.FromLines(data.AvfxPaths), pluginStore, userStore)
+        {
+            SharedGroups = PathIndex.FromLines(data.SgbPaths),
+            MissingPreviewPaths = data.MissingPreviewPaths,
+        };
     }
 
     //
@@ -626,6 +642,9 @@ public sealed class PathsFile
 {
     public List<string> MdlPaths { get; set; } = [];
     public List<string> AvfxPaths { get; set; } = [];
+    public List<string> SgbPaths { get; set; } = [];
+    public List<string> MissingPreviewPaths { get; set; } = [];
+    public List<string> LegacyOnlyPaths { get; set; } = [];
 }
 
 public readonly record struct PathMeta(string Path, PathData Data);

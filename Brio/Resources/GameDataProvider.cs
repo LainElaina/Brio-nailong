@@ -70,7 +70,7 @@ public class GameDataProvider
         FurnitureDatabase = new(dataManager);
 
         using var pathStream = resourceProvider.GetRawResourceStream("Data.WorldObjectPaths.json.gz");
-        PathDatabase = PathDatabase.LoadFromGz(pathStream, new(), new());
+        PathDatabase = PathDatabase.LoadForClient(pathStream, new(), new(), path => dataManager.FileExists(path));
 
         HumanData = new HumanData(dataManager.GetFile("chara/xls/charamake/human.cmp")!.Data);
     }

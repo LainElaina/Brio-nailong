@@ -54,6 +54,11 @@ public class CatalogWindow : Window, IDisposable
     private List<string> _FurnitureCategoryOptions = [];
     private CatalogDisplayMode _furnitureDisplayMode = CatalogDisplayMode.Compact;
 
+    private List<GamePathInfo> _filteredGroups = [];
+    private List<ListRowRef> _groupRows = [];
+    private string _groupSearch = string.Empty;
+    private CatalogDisplayMode _groupDisplayMode = CatalogDisplayMode.Compact;
+
     private List<GamePathInfo> _allModels = [];
     private List<GamePathInfo> _filteredModels = [];
     private List<ListRowRef> _modelRows = [];
@@ -127,7 +132,7 @@ public class CatalogWindow : Window, IDisposable
         if(recentClicked is not null)
             SpawnEntry(recentClicked);
 
-        List<string> items = ["家具", "世界物体", "特效", "按路径生成"];
+        List<string> items = ["家具", "世界物体", "特效", "按路径生成", "场景组"];
         if(ConfigurationService.Instance.IsDebug)
             items.Add("元数据");
 
@@ -190,6 +195,21 @@ public class CatalogWindow : Window, IDisposable
                 }
                 break;
             case 4:
+                {
+                    loadPaths();
+                    if(_pathsLoaded)
+                    {
+                        if(DrawSearchAndViewMode(ref _groupSearch, ref _groupDisplayMode, "sgb_view"))
+                            ApplyGroupFilter();
+                        ImGui.TextUnformatted($"场景组（.sgb） · {_filteredGroups.Count:N0} 条");
+                        if(_groupDisplayMode == CatalogDisplayMode.Grid)
+                            DrawWorldGrid(_filteredGroups, ObjectPathKind.SharedGroup, "sgb");
+                        else
+                            DrawWorldList(_filteredGroups, _groupRows, ObjectPathKind.SharedGroup, "sgb");
+                    }
+                }
+                break;
+            case 5:
                 {
                     loadPaths();
 
@@ -1026,6 +1046,15 @@ public class CatalogWindow : Window, IDisposable
         _furnitureRows = BuildRows(_filteredFurnishings, f => f.Category);
         _furnitureGridCols = -1;
     }
+
+    private void ApplyGroupFilter()
+    {
+        var groups = GameDataProvider.Instance.PathDatabase.SharedGroups.Paths;
+        _filteredGroups = [.. groups.Where(g => string.IsNullOrWhiteSpace(_groupSearch) || MatchesSearch(g, _groupSearch))
+            .OrderBy(g => g.Expansion).ThenBy(g => g.Path, StringComparer.Ordinal)];
+        _groupRows = BuildRows(_filteredGroups, g => g.Expansion);
+    }
+
     private void ApplyModelFilter()
     {
         var items = _allModels.AsEnumerable();
@@ -1117,6 +1146,7 @@ public class CatalogWindow : Window, IDisposable
                 _vfxAssetOptions = [.. _allVfx.Select(m => m.AssetType).Distinct().Order()];
             });
 
+            ApplyGroupFilter();
             _pathsLoaded = true;
             ApplyModelFilter();
             ApplyVfxFilter();

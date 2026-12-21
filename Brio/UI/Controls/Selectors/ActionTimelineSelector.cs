@@ -1,6 +1,7 @@
 using Brio.Config;
 using Brio.Resources;
 using Brio.Resources.Sheets;
+using Brio.Resources.Extra;
 using Brio.Services;
 using Brio.UI.Controls.Core;
 using Brio.UI.Controls.Stateless;
@@ -11,6 +12,8 @@ using Dalamud.Interface.Utility;
 using Lumina.Excel.Sheets;
 using System;
 using System.Numerics;
+using System.Collections.Generic;
+using System.Linq;
 using static Brio.Game.Actor.ActionTimelineService;
 using ActionSheet = Lumina.Excel.Sheets.Action;
 
@@ -47,6 +50,9 @@ public class ActionTimelineSelector(string id) : Selector<ActionTimelineSelector
         => (25f * ImGuiHelpers.GlobalScale + ImGui.GetStyle().ItemSpacing.X) * 2f;
 
     private bool _showRaw = true;
+    private int _skillFilter;
+    private const int MountSkills = 3;
+    private readonly Dictionary<int, List<ActionTimelineSelectorEntry>> _skills = [];
     private bool _showEmotes = true;
     private bool _showActions = false;
     private bool _showFavorites = true;
@@ -167,20 +173,20 @@ public class ActionTimelineSelector(string id) : Selector<ActionTimelineSelector
 
     protected override void PopulateList()
     {
-        foreach(var timeline in GameDataProvider.Instance.ActionTimelines)
+        var game = GameDataProvider.Instance;
+        var mounts = ActionTimelineLookup.MountsByModel(game.FilteredMounts, game.GetExcelSheet<ModelChara>());
+        foreach(var timeline in game.ActionTimelines)
         {
-            if(!string.IsNullOrEmpty(timeline.Key.ToString()))
-                AddItem(new ActionTimelineSelectorEntry(
-                    timeline.Key.ToString(),
-                    (ushort)timeline.RowId,
-                    timeline.RowId,
-                    timeline.Key.ToString(),
-                    ActionTimelineSelectorEntry.OriginalType.Raw,
-                    ActionTimelineSelectorEntry.AnimationPurpose.Unknown,
-                    (ActionTimelineSlots)timeline.Slot,
-                    0,
-                    false,
-                    0));
+            var key = timeline.Key.ToString();
+            if(timeline.RowId is 0 or > ushort.MaxValue || string.IsNullOrWhiteSpace(key))
+                continue;
+
+            AddItem(new ActionTimelineSelectorEntry(
+                ActionTimelineLookup.Describe(key, mounts),
+                (ushort)timeline.RowId, timeline.RowId, key,
+                ActionTimelineSelectorEntry.OriginalType.Raw,
+                ActionTimelineSelectorEntry.AnimationPurpose.Unknown,
+                (ActionTimelineSlots)timeline.Slot, 0, false, 0));
         }
 
         foreach(var emote in GameDataProvider.Instance.GetExcelSheet<Emote>())
@@ -269,22 +275,59 @@ public class ActionTimelineSelector(string id) : Selector<ActionTimelineSelector
                     emoteCategory));
             }
         }
+    }
 
-        foreach(var action in GameDataProvider.Instance.GetExcelSheet<ActionSheet>())
+    protected override IEnumerable<ActionTimelineSelectorEntry> GetSourceItems()
+    {
+        // Don't materialize tens of thousands of skill rows for the expression
+        // picker or when browsing emotes. Each stage is built once on demand.
+        var items = base.GetSourceItems();
+        if(ExpressionsOnly || _showFavorites || !_showActions) return items;
+
+        var filter = _skillFilter;
+        if(!_skills.TryGetValue(filter, out var skills))
         {
-            if(action.AnimationEnd.RowId != 0 && GameDataProvider.Instance.ActionTimelines.TryGetRow(action.AnimationEnd.RowId, out BrioActionTimeline timeline))
-                AddItem(new ActionTimelineSelectorEntry(
-                    action.Name.ToString(),
-                    (ushort)action.AnimationEnd.RowId,
-                    action.RowId,
-                    action.AnimationEnd.Value.Key.ToString(),
-                    ActionTimelineSelectorEntry.OriginalType.Action,
-                    ActionTimelineSelectorEntry.AnimationPurpose.Action,
-                    (ActionTimelineSlots)timeline.Slot,
-                    action.Icon,
-                    false,
-                    0));
+            skills = BuildSkills(filter);
+            _skills[filter] = skills;
         }
+        return items.Concat(skills);
+    }
+
+    private static List<ActionTimelineSelectorEntry> BuildSkills(int filter)
+    {
+        var game = GameDataProvider.Instance;
+        List<ActionTimelineSelectorEntry> results = [];
+        var mounts = ActionTimelineLookup.MountsByAction(game.FilteredMounts, game.GetExcelSheet<MountAction>());
+        var casts = game.GetExcelSheet<ActionCastTimeline>();
+        foreach(var action in game.GetExcelSheet<ActionSheet>())
+        {
+            mounts.TryGetValue(action.RowId, out var mountNames);
+            if(filter == MountSkills && mountNames == null) continue;
+            foreach(var (id, phase) in ActionTimelineLookup.Stages(action, casts))
+            {
+                if(filter != MountSkills && filter != (int)phase) continue;
+                if(id > ushort.MaxValue || !game.ActionTimelines.TryGetRow(id, out var timeline))
+                    continue;
+                var key = timeline.Key.ToString();
+                if(string.IsNullOrWhiteSpace(key)) continue;
+                var purpose = phase switch
+                {
+                    ActionTimelineLookup.Stage.Cast => ActionTimelineSelectorEntry.AnimationPurpose.Cast,
+                    ActionTimelineLookup.Stage.Hit => ActionTimelineSelectorEntry.AnimationPurpose.Hit,
+                    _ => ActionTimelineSelectorEntry.AnimationPurpose.Action
+                };
+                var name = action.Name.ToString();
+                var label = string.IsNullOrWhiteSpace(name) ? key : name;
+                if(phase == ActionTimelineLookup.Stage.Cast) label = $"[起手] {label}";
+                if(phase == ActionTimelineLookup.Stage.Hit) label = $"[命中] {label}";
+                if(mountNames != null) label = $"{label} · {mountNames}";
+                results.Add(new ActionTimelineSelectorEntry(
+                    label, (ushort)id, action.RowId, key,
+                    ActionTimelineSelectorEntry.OriginalType.Action, purpose,
+                    (ActionTimelineSlots)timeline.Slot, action.Icon, false, 0));
+            }
+        }
+        return results;
     }
 
     protected override void DrawItem(ActionTimelineSelectorEntry item, bool isSoftSelected)
@@ -329,6 +372,13 @@ public class ActionTimelineSelector(string id) : Selector<ActionTimelineSelector
             return;
 
         ImBrio.VerticalPadding(4);
+
+        if(!_showFavorites && _showActions)
+        {
+            if(ImBrio.ButtonSelectorStrip("skill_phase", Vector2.Zero, ref _skillFilter, ["主动作", "起手", "命中", "坐骑"]))
+                UpdateList();
+            ImBrio.VerticalPadding(4);
+        }
 
         if(_showBlendable)
         {
@@ -464,11 +514,6 @@ public class ActionTimelineSelector(string id) : Selector<ActionTimelineSelector
 
     protected override bool Filter(ActionTimelineSelectorEntry item, string search)
     {
-        var searchText = $"{item.Name} {item.TimelineId} {item.TimelineType} {item.Slot} {item.Purpose} {item.Key} {item.SecondaryId}";
-
-        if(!searchText.Contains(search, StringComparison.InvariantCultureIgnoreCase))
-            return false;
-
         if(_hideStartAnimations && IsStartKey(item.Key))
             return false;
 
@@ -480,7 +525,7 @@ public class ActionTimelineSelector(string id) : Selector<ActionTimelineSelector
             if(_showFavorites && !IsFavorite(item))
                 return false;
 
-            return true;
+            return Matches(item, search);
         }
 
         if(_showFavorites)
@@ -528,8 +573,11 @@ public class ActionTimelineSelector(string id) : Selector<ActionTimelineSelector
             }
         }
 
-        return true;
+        return Matches(item, search);
     }
+
+    private static bool Matches(ActionTimelineSelectorEntry item, string search)
+        => string.IsNullOrEmpty(search) || item.SearchText.Contains(search, StringComparison.OrdinalIgnoreCase);
 
     private static bool IsFavorite(ActionTimelineSelectorEntry item)
         => item.TimelineType == ActionTimelineSelectorEntry.OriginalType.Emote
@@ -592,7 +640,7 @@ public class ActionTimelineSelector(string id) : Selector<ActionTimelineSelector
     {
         float textWidth = CurrentSelectableSize.X - IconSize.X - ImGui.GetStyle().ItemSpacing.X;
         string name = TruncateName(item.Name, textWidth);
-        string keyName = TruncateName(GetKeyFileName(item.Key), textWidth);
+        string keyName = TruncateName($"{item.TimelineId} {GetKeyFileName(item.Key)}", textWidth);
         return string.IsNullOrEmpty(keyName) ? name : $"{name}\n{keyName}";
     }
 
@@ -630,6 +678,7 @@ public record class ActionTimelineSelectorEntry(
     bool DrawsWeapon,
     byte EmoteCategory)
 {
+    public string SearchText { get; } = $"{Name} {TimelineId} {TimelineType} {Slot} {Purpose} {Key} {SecondaryId}";
     public string UniqueId => $"{TimelineType}-{SecondaryId}-{Purpose}-{TimelineId}";
 
     public enum AnimationPurpose
@@ -641,6 +690,8 @@ public record class ActionTimelineSelectorEntry(
         Ground,
         Chair,
         Blend,
+        Cast,
+        Hit,
     }
 
     public enum OriginalType

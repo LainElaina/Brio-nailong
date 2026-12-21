@@ -298,6 +298,9 @@ public abstract class Selector<T> where T : class
         UpdateList();
     }
 
+    // Invoked on the serialized work queue, including when filters change.
+    protected virtual IEnumerable<T> GetSourceItems() => _items;
+
     protected void UpdateList(bool shouldClear = false)
     {
         if(shouldClear)
@@ -307,7 +310,7 @@ public abstract class Selector<T> where T : class
 
         _taskQueue = _taskQueue.ContinueWith(_ =>
         {
-            var newList = _items.Where(x =>
+            var newList = GetSourceItems().Where(x =>
             {
                 // Selected is always shown
                 if(IsItemSelected(x))

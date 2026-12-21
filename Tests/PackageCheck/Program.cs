@@ -48,6 +48,45 @@ foreach (var icon in new[] { "Head", "UnknownIcon", "IconBorder", "StatusEffect"
     Check(png.Width > 0 && png.Height > 0, icon);
 }
 if (asm.GetName().Version!.Build == 1) return;
+if (asm.GetName().Version! >= new Version(0, 8, 2, 1))
+{
+    using var data = asm.GetManifestResourceStream("Brio.Resources.Embedded.Data.WorldObjectPaths.json.gz")!;
+    var pathType = asm.GetType("Brio.Resources.Extra.PathDatabase", true)!;
+    var storeType = asm.GetType("Brio.Resources.Extra.PathStore", true)!;
+    var db = pathType.GetMethod("LoadFromGz")!.Invoke(null, [data, Activator.CreateInstance(storeType), Activator.CreateInstance(storeType)])!;
+    var known = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+    foreach (var (property, extension, count) in new[] { ("Models", ".mdl", 149816), ("Vfx", ".avfx", 52972), ("SharedGroups", ".sgb", 7788) })
+    {
+        var index = pathType.GetProperty(property)!.GetValue(db)!;
+        var paths = (System.Collections.IEnumerable)index.GetType().GetProperty("Paths")!.GetValue(index)!;
+        var size = known.Count;
+        var pathField = asm.GetType("Brio.Resources.Extra.GamePathInfo", true)!.GetProperty("Path")!;
+        foreach (var entry in paths)
+        {
+            string path = (string)pathField.GetValue(entry)!;
+            if (!path.EndsWith(extension, StringComparison.Ordinal) || !known.Add(path))
+                throw new InvalidDataException(path);
+        }
+        Check(known.Count - size == count, $"{property} {count} unique paths");
+    }
+    var missing = (IReadOnlyList<string>)pathType.GetProperty("MissingPreviewPaths")!.GetValue(db)!;
+    Check(missing.All(known.Contains) && missing.Distinct(StringComparer.OrdinalIgnoreCase).Count() == 16302
+        && missing.Count(s => s.EndsWith(".mdl")) == 8070 && missing.Count(s => s.EndsWith(".sgb")) == 846
+        && missing.Count(s => s.EndsWith(".avfx")) == 7386, "preview backlog is a subset of the catalog");
+
+    using var clientData = asm.GetManifestResourceStream("Brio.Resources.Embedded.Data.WorldObjectPaths.json.gz")!;
+    var legacy = new HashSet<string>();
+    Func<string, bool> unavailable = path => { legacy.Add(path); return false; };
+    var filtered = pathType.GetMethod("LoadForClient")!.Invoke(null,
+        [clientData, Activator.CreateInstance(storeType), Activator.CreateInstance(storeType), unavailable])!;
+    Check(legacy.Count == 209 && legacy.IsSubsetOf(known) && !legacy.Overlaps(missing), "only unmatched legacy paths need client validation");
+    foreach (var (name, count) in new[] { ("Models", 149618), ("Vfx", 52961), ("SharedGroups", 7788) })
+    {
+        var index = pathType.GetProperty(name)!.GetValue(filtered)!;
+        var paths = (System.Collections.IEnumerable)index.GetType().GetProperty("Paths")!.GetValue(index)!;
+        Check(paths.Cast<object>().Count() == count, $"{name} after excluding unavailable legacy paths");
+    }
+}
 var dtoType = asm.GetType("Brio.Services.Models.WorldObjectDTO", true)!;
 var targetName = dtoType.GetProperty("ActorVfxTargetName")!;
 var dto = Activator.CreateInstance(dtoType)!;

@@ -135,8 +135,15 @@ public class BulkThumbnailWindow : Window, IDisposable
         ImGui.Spacing();
         using (ImRaii.Disabled(cap.IsGenerating || cap.IsCapturingReference))
         {
-            if (ImGui.Button("从游戏目录导入全部模型路径"))
-                cap.AddPaths(GameDataProvider.Instance.PathDatabase.Models.Paths.Select(item => item.Path));
+            var catalog = GameDataProvider.Instance.PathDatabase;
+            if (ImGui.Button("导入全部模型（MDL）"))
+                cap.AddPaths(catalog.Models.Paths.Select(item => item.Path));
+            ImGui.SameLine();
+            if (ImGui.Button("导入全部场景组（SGB）"))
+                cap.AddPaths(catalog.SharedGroups.Paths.Select(item => item.Path));
+            if (ImGui.Button("导入待补图的模型和场景组"))
+                cap.AddPaths(catalog.MissingPreviewPaths);
+            ImBrio.AttachToolTip("来自 XIV-preview 2026-11-06 的缺图清单。仅追加到清单，尚未开始生成。");
             CapturePathList.Draw(cap.Paths, cap.RemovePath);
         }
         if (ImGui.Button("清空清单##bulk_clear"))

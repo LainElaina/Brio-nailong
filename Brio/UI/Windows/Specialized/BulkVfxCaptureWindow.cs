@@ -145,6 +145,9 @@ public class BulkVfxCaptureWindow : Window, IDisposable
         {
             if (ImGui.Button("从游戏目录导入全部特效路径"))
                 cap.AddPaths(GameDataProvider.Instance.PathDatabase.Vfx.Paths.Select(item => item.Path));
+            if (ImGui.Button("导入待补图的特效"))
+                cap.AddPaths(GameDataProvider.Instance.PathDatabase.MissingPreviewPaths);
+            ImBrio.AttachToolTip("来自 XIV-preview 2026-11-06 的缺图清单。仅追加到清单，尚未开始拍摄。");
             CapturePathList.Draw(cap.Paths, cap.RemovePath);
         }
         if (ImGui.Button("清空清单##vfx_clear"))

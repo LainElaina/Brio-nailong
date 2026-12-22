@@ -185,6 +185,55 @@ if (asm.GetName().Version! >= new Version(0, 8, 2, 1))
             && urls.Contains("https://xiv-preview.top/img/aqa_c1_m0005_0a.webp"), "XIV-preview path formats");
         Check(new[] { "bg/../file.mdl", "bg/file?x.mdl", "vfx/test.avfx", "https://example.org/file.mdl" }
             .All(path => address(path, 1) == null && address(path, 2) == null), "reject non-model and unsafe paths");
+
+        var videoMethod = previews.GetMethod("ReadVideo", BindingFlags.NonPublic | BindingFlags.Static)!;
+        var requests = new List<string>();
+        async Task TestVideo(string? exe, bool limited)
+        {
+            requests.Clear();
+            Func<string, CancellationToken, Task<byte[]>> get = (url, _) =>
+            {
+                requests.Add(url);
+                if (limited) throw new HttpRequestException("test", null, System.Net.HttpStatusCode.TooManyRequests);
+                return Task.FromResult(pixel);
+            };
+            var pending = (Task)videoMethod.Invoke(null, ["https://xiv-preview.top/img/avfx/test.mp4", exe, get, CancellationToken.None])!;
+            await pending;
+        }
+        TestVideo(null, false).GetAwaiter().GetResult();
+        Check(requests.SequenceEqual(["https://xiv-preview.top/img/avfx/test.webp"]), "no FFmpeg requests poster only");
+        TestVideo("unused.exe", false).GetAwaiter().GetResult();
+        Check(requests.Count == 2 && requests.Last().EndsWith(".webp"), "invalid MP4 falls back to WebP");
+        try { TestVideo("unused.exe", true).GetAwaiter().GetResult(); throw new Exception("rate limit ignored"); }
+        catch (HttpRequestException) { Check(requests.Count == 1, "no poster request when rate limited"); }
+        var resolve = pathType.GetMethod("CatalogPreview")!.CreateDelegate<Func<string, string?>>(filtered);
+        var mediaAddress = previews.GetMethod("MediaAddress")!.CreateDelegate<Func<string?, string?>>();
+        var media = known.Where(p => !legacy.Contains(p) && !p.EndsWith(".mdl")).Order(StringComparer.Ordinal)
+            .ToDictionary(p => p, p => resolve(p) ?? throw new InvalidDataException(p));
+        var signature = string.Concat(media.Select(x => $"{x.Key}\t{x.Value}\n"));
+        Check(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(signature))) ==
+            "D054245C7732740007D428D2032034433FBE7CE6CA793FBC3547C71857446AEF", "all SGB/AVFX full path mappings");
+        var links = media.Where(pair => pair.Value != "").Select(pair => mediaAddress(pair.Value)).ToArray();
+        Check(links.All(link => link != null) && links.Distinct().Count() == 52516 &&
+            media.Count(x => x.Key.EndsWith(".sgb") && x.Value.EndsWith(".webp")) == 6942 &&
+            links.Count(x => x!.EndsWith(".mp4")) == 16061 &&
+            media["vfx/monster/m0295/eff/m0295idle_sp1c0c.avfx"] == "" &&
+            media["vfx/monster/m0295/eff/m0295show_sp01c0h.avfx"].StartsWith("/img_override/") &&
+            media["bg/ffxiv/sea_s1/shared/for_bg/sgbg_s1f3_p1_flow6b.sgb"].EndsWith("flow6B.webp"),
+            "SGB and VFX media, overrides, exact letter case and distinct URLs");
+        Check(new[] { "", "/img/../foo.webp", "//elsewhere/1.webp", "/img/a?b.mp4", "/img/x.html" }
+            .All(x => mediaAddress(x) == null), "reject unsafe or absent media");
+        var timings = asm.GetType("Brio.Resources.Extra.AvfxTimeline", true)!;
+        var estimate = timings.GetMethod("Estimate")!.CreateDelegate<Func<string, int>>();
+        var original = Resource("Data.avfx_durations.csv").Split('\n').Skip(1).Where(x => x.Length > 0)
+            .Select(x => x.Split(',')).Where(x => int.Parse(x[1]) > 0).Select(x => x[0]).ToHashSet();
+        var estimated = Resource("Data.avfx_timeline.csv").Split('\n', StringSplitOptions.RemoveEmptyEntries).Skip(1)
+            .Select(x => x.Split(',')).ToArray();
+        Check(estimated.Length == 22664 && original.Count == 17993 && original.IsSubsetOf(media.Keys) &&
+            estimated.Select(x => x[0]).Distinct().Count() == estimated.Length &&
+            estimated.All(x => media.ContainsKey(x[0]) && !original.Contains(x[0]) &&
+                estimate(x[0]) == int.Parse(x[1]) && estimate(x[0]) == (int.Parse(x[2].Split('=')[1]) * 1000 + 30) / 60) &&
+            estimate("other/d_fire0001_o.avfx") == 0, "unique timeline estimates with no basename fallback or overwritten values");
     }
     foreach (var (name, count) in new[] { ("Models", 149618), ("Vfx", 52961), ("SharedGroups", 7788) })
     {
@@ -238,4 +287,40 @@ if (args.Length > 2)
         object?[] video = [args[2], frames, durations, mp4, size, null, 24, null, null, null];
         Check((bool)Call(encoder, "TryEncodeMp4", video)! && video[7] == null && new FileInfo(mp4).Length > 0, $"MP4 {size}px {video[9]} {video[8]} {video[7]}");
     }
+}
+
+var decoder = asm.GetType("Brio.Services.CatalogMedia", true)!;
+static int FrameCount(object result, bool motion)
+{
+    var frames = ((System.Collections.IEnumerable)result).Cast<object>().ToList();
+    int last = 0;
+    var hashes = new HashSet<string>();
+    foreach (var frame in frames)
+    {
+        int end = (int)frame.GetType().GetProperty("EndMs")!.GetValue(frame)!;
+        if (end <= last) throw new InvalidDataException("nonmonotonic timestamps");
+        last = end;
+        var pixels = (byte[])frame.GetType().GetProperty("Pixels")!.GetValue(frame)!;
+        hashes.Add(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(pixels)));
+    }
+    if (frames.Count is < 1 or > 48 || (motion && hashes.Count < 2)) throw new InvalidDataException("invalid or static animation");
+    return frames.Count;
+}
+int WebpCount(string path, bool motion) => FrameCount(decoder.GetMethod("Webp")!.Invoke(null,
+    [File.ReadAllBytes(path), CancellationToken.None])!, motion);
+int VideoCount(string path)
+{
+    var task = (Task)decoder.GetMethod("Mp4")!.Invoke(null, [File.ReadAllBytes(path), args[2], CancellationToken.None])!;
+    task.GetAwaiter().GetResult();
+    return FrameCount(task.GetType().GetProperty("Result")!.GetValue(task)!, true);
+}
+Check(WebpCount(webp, true) > 1, "animated WebP contains changing frames");
+if (args.Length > 2)
+    Check(VideoCount(Path.Combine(output, "预览 sample-512.mp4")) > 1, "FFmpeg MP4 preview contains changing frames");
+if (args.Length > 3)
+{
+    foreach (var file in Directory.GetFiles(args[3], "*.webp"))
+        Console.WriteLine($"WebP {Path.GetFileName(file)}: {WebpCount(file, File.ReadAllBytes(file).AsSpan().IndexOf("ANMF"u8) >= 0)} frames");
+    foreach (var file in Directory.GetFiles(args[3], "*.mp4"))
+        Console.WriteLine($"MP4 {Path.GetFileName(file)}: {VideoCount(file)} frames");
 }

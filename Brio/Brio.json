@@ -19,6 +19,6 @@
   "LoadPriority": 0,
   "IconUrl": "https://raw.githubusercontent.com/LainElaina/Brio-nailong/main/Resources/Images/Nailong.png",
   "Punchline": "国服集体动作工具，支持角色摆姿、镜头和场景编辑。",
-  "Changelog": "R3 更换奶龙版图标。在卫月中点击打开插件或左键点击主窗口奶龙图标可播放笑声，右键点击图标可静音。保留坐骑动画、双角色目标特效和可选的在线预览。",
+  "Changelog": "R4 为场景组和特效增加独立的在线预览开关，默认关闭。支持 WebP 动图和静音 MP4 片段，未找到 FFmpeg 时尝试显示封面。新增 22,664 条国服时间轴估算，悬停即可查看。",
   "AcceptsFeedback": false
 }

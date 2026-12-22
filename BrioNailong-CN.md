@@ -11,7 +11,10 @@
 3. 输入 /brio 打开窗口。0.8.1.0 用于验证中文界面、发型、面彩、状态图标和旧场景。0.8.2.0 包含基础版功能，另有特效拍摄和物体缩略图。
 4. 回退时先停止拍摄并退出集体动作，停用当前开发插件，移除该开发路径，改用基础版或重新启用原版。旧版可能无法识别新增的三种绑定特效，请使用旧场景副本。如需恢复旧配置，在游戏退出后还原备份。
 
-## 0.8.2.2 R3 奶龙版验收
+## 0.8.2.2 R4 奶龙版验收
+
+- 在物体目录分别开启「场景组」和「特效」的在线预览，悬停 sgbg_r200_a0_stv1a、2gb_ws_s014c0v 和 w0fire0003ey，核对场景静态图、WebP 动画、静音 MP4 和无 FFmpeg 时的封面回退。确认两个开关默认关闭且互不影响。
+- 关闭联网后悬停 2gb_ws_s014c0v，应显示 1 秒时间轴估算。确认拍摄时原有时长表优先，新增估算不会截断粒子尾迹。见[在线预览与时长](README.md#thumb)。
 
 - 在卫月点击打开 Brio 或左键点击主窗口的奶龙图标，应听到一次短笑声。连点不叠加。右键静音后重新打开应保持安静，在「设置 → 通常」中恢复。检查命令、快捷键和集体动作自动开窗时均无笑声。
 
@@ -52,5 +55,5 @@ $sdk = "$env:LOCALAPPDATA\Microsoft\dotnet"
 $env:PATH = "$sdk;$env:PATH"
 $env:DOTNET_ROOT = $sdk
 $test = Join-Path $env:TEMP ("BrioNailong-" + [guid]::NewGuid())
-dotnet run -c Release --project Tests/PackageCheck -- ..\release\BrioNailong-CN-0.8.2.2-r3.zip $test (Get-Command ffmpeg.exe).Source
+dotnet run -c Release --project Tests/PackageCheck -- ..\release\BrioNailong-CN-0.8.2.2-r4.zip $test (Get-Command ffmpeg.exe).Source
 ~~~

@@ -34,7 +34,13 @@ public class CatalogWindow : Window, IDisposable
     private readonly QuickAccessService _quickAccess;
 
     private readonly ModelPreviewService _previews;
-    private bool PreviewEnabled => _configurationService.Configuration.Interface.OnlineModelPreviews;
+    private bool PreviewEnabled(ObjectPathKind kind) => kind switch
+    {
+        ObjectPathKind.Model => _configurationService.Configuration.Interface.OnlineModelPreviews,
+        ObjectPathKind.SharedGroup => _configurationService.Configuration.Interface.OnlineGroupPreviews,
+        ObjectPathKind.VFX => _configurationService.Configuration.Interface.OnlineVfxPreviews,
+        _ => false
+    };
     private string _spawnPath = string.Empty;
     private int categorySelection = 0;
 
@@ -124,6 +130,7 @@ public class CatalogWindow : Window, IDisposable
 
     public override void Draw()
     {
+        _previews.Update();
         ImBrio.BlurWindow();
 
         float iconSize = 48 * ImGuiHelpers.GlobalScale;
@@ -205,6 +212,7 @@ public class CatalogWindow : Window, IDisposable
                     {
                         if(DrawSearchAndViewMode(ref _groupSearch, ref _groupDisplayMode, "sgb_view"))
                             ApplyGroupFilter();
+                        DrawPreviewToggle(ObjectPathKind.SharedGroup);
                         ImGui.TextUnformatted($"场景组（.sgb） · {_filteredGroups.Count:N0} 条");
                         if(_groupDisplayMode == CatalogDisplayMode.Grid)
                             DrawWorldGrid(_filteredGroups, ObjectPathKind.SharedGroup, "sgb");
@@ -741,16 +749,28 @@ public class CatalogWindow : Window, IDisposable
         if(ImBrio.MultiComboBox("###model_asset", _modelAssetOptions, ref _selectedModelAssets, third, "全部资产类型"))
             ApplyModelFilter();
 
-        bool online = PreviewEnabled;
-        if(ImGui.Checkbox("在线预览 · XIV-preview", ref online))
-        {
-            _configurationService.Configuration.Interface.OnlineModelPreviews = online;
-            _configurationService.Save();
-        }
-        ImBrio.AttachToolTip("实验功能。悬停时向 xiv-preview.top 请求场景模型图片，最多缓存 32 张。部分条目缺图，站点限流时暂停。装备使用国服物品图标。");
-        ImGui.SameLine();
+        DrawPreviewToggle(ObjectPathKind.Model);
         ImGui.TextDisabled($"{_filteredModels.Count:N0} / {_allModels.Count:N0}");
     }
+    private void DrawPreviewToggle(ObjectPathKind kind)
+    {
+        bool online = PreviewEnabled(kind);
+        if (ImGui.Checkbox($"在线预览 · XIV-preview##{kind}", ref online))
+        {
+            var settings = _configurationService.Configuration.Interface;
+            switch (kind)
+            {
+                case ObjectPathKind.Model: settings.OnlineModelPreviews = online; break;
+                case ObjectPathKind.SharedGroup: settings.OnlineGroupPreviews = online; break;
+                case ObjectPathKind.VFX: settings.OnlineVfxPreviews = online; break;
+            }
+            _configurationService.Save();
+        }
+        ImBrio.AttachToolTip("实验功能。仅本页生效。悬停时向 xiv-preview.top 请求对应的预览，地址可能包含资源路径。站点限流时暂停。"
+            + (kind == ObjectPathKind.VFX ? "\nWebP 动图直接播放。MP4 使用本机 PATH 中的 FFmpeg，无可用解码器时尝试显示封面。" : ""));
+        ImGui.SameLine();
+    }
+
     private void DrawVfxFilters()
     {
         DrawVfxMode();
@@ -766,6 +786,7 @@ public class CatalogWindow : Window, IDisposable
         if(ImBrio.MultiComboBox("###vfx_asset", _vfxAssetOptions, ref _selectedVfxAssets, half, "全部资产类型"))
             ApplyVfxFilter();
 
+        DrawPreviewToggle(ObjectPathKind.VFX);
         ImGui.TextUnformatted($"{_filteredVfx.Count:N0} / {_allVfx.Count:N0} 条");
     }
 
@@ -951,7 +972,7 @@ public class CatalogWindow : Window, IDisposable
 
     private void DrawPathTooltip(ObjectPathKind kind, string name, string path)
     {
-        if(kind != ObjectPathKind.Model || !PreviewEnabled)
+        if (!PreviewEnabled(kind) && kind != ObjectPathKind.VFX)
         {
             ImBrio.AttachToolTip($"{name}{ImBrio.TooltipSeparator}{path}");
             return;
@@ -959,6 +980,9 @@ public class CatalogWindow : Window, IDisposable
         using var tooltip = ImRaii.Tooltip();
         ImGui.TextUnformatted(name);
         ImGui.TextUnformatted(path);
+        if (kind == ObjectPathKind.VFX)
+            ImGui.TextDisabled(AvfxTimeline.Describe(path));
+        if (!PreviewEnabled(kind)) return;
         var image = _previews.Hover(_pathMetadata.PathDatabase, path, ImGui.GetFrameCount(), out var status);
         if(image != null)
         {
@@ -973,8 +997,8 @@ public class CatalogWindow : Window, IDisposable
         bool clicked;
         using(ImRaii.Group())
         {
-            var preview = kind == ObjectPathKind.Model && PreviewEnabled ? _previews.Cached(path) : null;
-            if(kind == ObjectPathKind.Model && PreviewEnabled && iconId == 0) iconId = _pathMetadata.PathDatabase.PreviewIcon(path);
+            var preview = PreviewEnabled(kind) ? _previews.Cached(path) : null;
+            if(kind == ObjectPathKind.Model && PreviewEnabled(kind) && iconId == 0) iconId = _pathMetadata.PathDatabase.PreviewIcon(path);
             clicked = preview == null
                 ? ImBrio.BorderedGameIcon(key, iconId, "Images.UnknownIcon.png", size: new Vector2(iconSize))
                 : ImBrio.BorderedGameIcon(key, preview, size: new Vector2(iconSize));
@@ -1181,6 +1205,7 @@ public class CatalogWindow : Window, IDisposable
 
             await Task.Run(() =>
             {
+                AvfxTimeline.WarmUp();
                 _allModels = [.. pathDatabase.Models.Paths
                     .OrderBy(m => m.AssetType)
                     .ThenBy(m => m.DisplayName)];

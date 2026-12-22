@@ -457,6 +457,8 @@ public class BulkVfxCaptureWindow : Window, IDisposable
         {
             ImGui.TextDisabled("时长表：未载入（点击开始拍摄时读取）");
         }
+        if (cap.KnownDurationCount > 0 && cap.TimelineEstimateCount > 0)
+            ImGui.TextDisabled($"另有 {cap.TimelineEstimateCount:N0} 条国服时间轴估算，仅用于预计耗时，不限制录制长度。");
         if (ImGui.TreeNode("使用外部时长表"))
         {
             string buf = cap.VfxDurationTablePath;

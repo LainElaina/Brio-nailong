@@ -7,6 +7,8 @@ public class InterfaceConfiguration
     public bool ShowInCutscene { get; set; } = false;
     public bool ShowWhenUIHidden { get; set; } = false;
     public bool OnlineModelPreviews { get; set; }
+    public bool OnlineGroupPreviews { get; set; }
+    public bool OnlineVfxPreviews { get; set; }
     public bool PlayNailongLaugh { get; set; } = true;
     public bool CensorActorNames { get; set; } = true;
 

@@ -850,6 +850,7 @@ public class BulkVfxCaptureCapability : Capability
     public int MinRecordFps { get; set; } = 8;
 
     public int KnownDurationCount => _knownLifeMs.Count;
+    public int TimelineEstimateCount => DurationTableIsExternalFile ? 0 : global::Brio.Resources.Extra.AvfxTimeline.Count;
 
     public int LifeCapMaxMarginMs { get; set; } = 2000;
 
@@ -1605,7 +1606,7 @@ public class BulkVfxCaptureCapability : Capability
             Log($"[BrioVfx] 估算编码耗时: 约 {num:F1} 秒/条（{value}、{OutputSize}px、并发 {MaxConcurrentEncodes} 条）→ 本批 {Paths.Count} 条约 {num * (double)Paths.Count / 60.0:F0} 分钟");
             (double, double, double) tuple = EstimatePerPathCost();
             double num2 = tuple.Item1 + tuple.Item2 + tuple.Item3;
-            Log($"[BrioVfx] 耗时估算: 每条 ≈ 录制 {tuple.Item1:F1}s + 取景/试拍 {tuple.Item2:F1}s + 编码 {tuple.Item3:F1}s = {num2:F1}s → 本批 {Paths.Count} 条约 {num2 * (double)Paths.Count / 60.0:F0} 分钟（时长表未覆盖的路径按 {MaxLoopSeconds} 秒上限计）");
+            Log($"[BrioVfx] 耗时估算: 每条 ≈ 录制 {tuple.Item1:F1}s + 取景/试拍 {tuple.Item2:F1}s + 编码 {tuple.Item3:F1}s = {num2:F1}s → 本批 {Paths.Count} 条约 {num2 * (double)Paths.Count / 60.0:F0} 分钟（时长表和时间轴均未覆盖的路径按 {MaxLoopSeconds} 秒上限计）");
             Log(RecordEveryVariant ? $"[BrioVfx] 变体搜索：每条最多录 {RecordingsPerPath} 段 = {MaxAngleAttempts} 个角度 + {MaxScaleVariants} 个缩放 + {MaxPanVariants} 个相机位置 + {MaxCompositionReframes} 次构图重缩放；只有最高分那一段会被编码，提前结束={(StopWhenScoreGoodEnough ? "开" : "关")}" : $"[BrioVfx] 变体搜索已关闭：每条只录 1 段，构图够好（≥{CompositionGoodEnoughScore:F2}）就采用");
             Log(ActorDistanceVariants ? $"[BrioVfx] actor 距离变体：角色/状态/目标路径 = 固定 {ActorVfxFramingDistances.Length} 档距离 [{DescribeDistanceLadder(ResolveActorFramingDistances())}] 各录 1 段比较片段 + 1 段正常速度定稿（评分用现成的 FinalScoreOf，取最高分那一档）→ 单条 actor 路径比较阶段录制段数 {RecordingsPerPath} → {ActorVfxFramingDistances.Length}；角度固定为采集参考帧时的角度、只改相机距离" : "[BrioVfx] actor 距离变体已关闭（ActorDistanceVariants=false）：actor 路径退回单段录制（距离取档位表第一档）");
             if (FastCompareRecordings)
@@ -5290,7 +5291,8 @@ public class BulkVfxCaptureCapability : Capability
             return value;
         }
         int num = text.LastIndexOf('/');
-        if (num < 0 || !_knownLifeByFile.TryGetValue(text.Substring(num + 1), out var value2))
+        // Only an external list may deliberately use a name instead of the full path.
+        if (!DurationTableIsExternalFile || num < 0 || !_knownLifeByFile.TryGetValue(text.Substring(num + 1), out var value2))
         {
             return 0;
         }
@@ -6312,6 +6314,9 @@ public class BulkVfxCaptureCapability : Capability
         foreach (string item in paths)
         {
             int num3 = KnownLifeMsOf(item);
+            // End of emission is not end of playback. Use it for planning only.
+            if (num3 == 0 && !DurationTableIsExternalFile)
+                num3 = global::Brio.Resources.Extra.AvfxTimeline.Estimate(item);
             num += (double)((num3 > 0) ? CapFromLife(num3) : Math.Max(1000, MaxLoopSeconds * 1000));
             if (++num2 >= 5000)
             {

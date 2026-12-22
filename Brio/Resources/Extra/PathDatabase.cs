@@ -426,6 +426,10 @@ public sealed class PathDatabase
     public PathIndex Models => _modelIndex;
     public PathIndex SharedGroups { get; private init; } = PathIndex.FromLines([]);
     public IReadOnlyList<string> MissingPreviewPaths { get; private init; } = [];
+    // Full path -> same-origin media path. Empty means the site lists no preview.
+    private Dictionary<string, string> CatalogPreviews { get; init; } = [];
+    public string? CatalogPreview(string path) => CatalogPreviews.GetValueOrDefault(path);
+
     private Dictionary<string, ushort> ModelPreviews { get; init; } = [];
 
     // 0: no website record, 1: file stem, 2: encoded full path, 3: no image,
@@ -588,6 +592,7 @@ public sealed class PathDatabase
             SharedGroups = PathIndex.FromLines(data.SgbPaths),
             MissingPreviewPaths = data.MissingPreviewPaths,
             ModelPreviews = previews,
+            CatalogPreviews = data.CatalogPreviews,
         };
     }
 
@@ -657,6 +662,7 @@ public sealed class PathDatabase
 public sealed class PathsFile
 {
     public List<string> MdlPaths { get; set; } = [];
+    public Dictionary<string, string> CatalogPreviews { get; set; } = [];
     public List<ushort> ModelPreviewCodes { get; set; } = [];
     public List<string> AvfxPaths { get; set; } = [];
     public List<string> SgbPaths { get; set; } = [];

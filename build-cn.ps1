@@ -28,7 +28,7 @@ try {
         throw 'Manifest mismatch.'
     }
     $null = New-Item -ItemType Directory -Path $Output -Force
-    $file = Join-Path (Resolve-Path $Output).Path "BrioNailong-CN-$version-r3.zip"
+    $file = Join-Path (Resolve-Path $Output).Path "BrioNailong-CN-$version-r4.zip"
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     $webpExe = Join-Path $bin 'tools\libwebp\img2webp.exe'
     $webpHash = 'A99FEDA6C34649A381E37E999D1318C571AD9F3FC7F2624B093B0C92EC56B5B1'

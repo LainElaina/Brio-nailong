@@ -22,7 +22,7 @@
     "Punchline": "国服集体动作工具，支持角色摆姿、镜头和场景编辑。",
     "Changelog": "R4 为场景组和特效增加独立的在线预览开关，默认关闭。支持 WebP 动图和静音 MP4 片段，未找到 FFmpeg 时尝试显示封面。新增 22,664 条国服时间轴估算，悬停即可查看。",
     "AcceptsFeedback": false,
-    "DownloadCount": 0,
+    "DownloadCount": 2,
     "TestingAssemblyVersion": "0.8.2.2",
     "TestingDalamudApiLevel": 15,
     "DownloadLinkInstall": "https://github.com/LainElaina/Brio-nailong/releases/download/v0.8.2.2-r4/BrioNailong-CN-0.8.2.2-r4.zip",

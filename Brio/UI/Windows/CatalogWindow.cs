@@ -81,6 +81,9 @@ public class CatalogWindow : Window, IDisposable
     private CatalogDisplayMode _modelDisplayMode = CatalogDisplayMode.Compact;
 
     private List<GamePathInfo> _allVfx = [];
+    private List<GamePathInfo> _dualBoundVfx = [];
+    private bool _onlyDualBoundVfx;
+    private List<GamePathInfo> VfxSource => _onlyDualBoundVfx ? _dualBoundVfx : _allVfx;
     private List<GamePathInfo> _filteredVfx = [];
     private List<ListRowRef> _vfxRows = [];
     private string _vfxSearch = string.Empty;
@@ -786,8 +789,16 @@ public class CatalogWindow : Window, IDisposable
         if(ImBrio.MultiComboBox("###vfx_asset", _vfxAssetOptions, ref _selectedVfxAssets, half, "全部资产类型"))
             ApplyVfxFilter();
 
+        if(ImGui.Checkbox("仅显示双端绑定特效", ref _onlyDualBoundVfx))
+            ApplyVfxFilter();
+        ImBrio.AttachToolTip("按内置清单筛选同一绑定器同时引用施放者和目标的特效。\n仅筛选列表，不切换生成模式。实际效果取决于资源和时间轴。");
+        if(_onlyDualBoundVfx && _vfxMode != 3 && _worldObjectService.ActorVfxLifecycleAvailable)
+        {
+            ImGui.SameLine();
+            ImGui.TextDisabled("选「目标特效」可指定两名演员");
+        }
         DrawPreviewToggle(ObjectPathKind.VFX);
-        ImGui.TextUnformatted($"{_filteredVfx.Count:N0} / {_allVfx.Count:N0} 条");
+        ImGui.TextUnformatted($"{_filteredVfx.Count:N0} / {VfxSource.Count:N0} 条");
     }
 
     private unsafe void DrawWorldList(List<GamePathInfo> items, List<ListRowRef> rows, ObjectPathKind kind, string idPrefix)
@@ -1141,9 +1152,22 @@ public class CatalogWindow : Window, IDisposable
         _filteredModels = [.. items];
         _modelRows = BuildRows(_filteredModels, m => m.AssetType);
     }
+    private static List<GamePathInfo> LoadDualBoundVfx(IEnumerable<GamePathInfo> catalog)
+    {
+        using var stream = typeof(CatalogWindow).Assembly.GetManifestResourceStream("Brio.Resources.Embedded.Data.avfx_dual_bound.txt");
+        if(stream == null) return [];
+        using var reader = new StreamReader(stream);
+        var paths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        while(reader.ReadLine() is { } path)
+            paths.Add(path);
+
+        // Keep client availability and the same sort order as the full catalog.
+        return [.. catalog.Where(entry => paths.Contains(entry.Path))];
+    }
+
     private void ApplyVfxFilter()
     {
-        var items = _allVfx.AsEnumerable();
+        var items = VfxSource.AsEnumerable();
 
         if(_selectedVfxExpansions.Count > 0) items = items.Where(m => _selectedVfxExpansions.Contains(m.Expansion));
         if(_selectedVfxAssets.Count > 0) items = items.Where(m => _selectedVfxAssets.Contains(m.AssetType));
@@ -1212,6 +1236,7 @@ public class CatalogWindow : Window, IDisposable
                 _allVfx = [.. pathDatabase.Vfx.Paths
                     .OrderBy(m => m.AssetType)
                     .ThenBy(m => m.DisplayName)];
+                _dualBoundVfx = LoadDualBoundVfx(_allVfx);
 
                 _modelExpansionOptions = [.. _allModels.Select(m => m.Expansion).Distinct().Order()];
                 _modelSubtypeOptions = [.. _allModels.Select(m => m.Subtype).Distinct().Order()];

@@ -210,6 +210,23 @@ if (asm.GetName().Version! >= new Version(0, 8, 2, 1))
         var mediaAddress = previews.GetMethod("MediaAddress")!.CreateDelegate<Func<string?, string?>>();
         var media = known.Where(p => !legacy.Contains(p) && !p.EndsWith(".mdl")).Order(StringComparer.Ordinal)
             .ToDictionary(p => p, p => resolve(p) ?? throw new InvalidDataException(p));
+        var dualText = Resource("Data.avfx_dual_bound.txt").ReplaceLineEndings("\n");
+        var dualPaths = dualText.Split('\n', StringSplitOptions.RemoveEmptyEntries);
+        Check(dualPaths.Length == 1954 && dualPaths.Distinct(StringComparer.OrdinalIgnoreCase).Count() == dualPaths.Length &&
+            Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(dualText))) ==
+                "44FAA1ED39A3A246A20C8F073481FE2728D7D011E8CACF653040186318DF5425", "1,954 unique CN dual-bound AVFX paths");
+        var vfxIndex = pathType.GetProperty("Vfx")!.GetValue(filtered)!;
+        var vfxPaths = vfxIndex.GetType().GetProperty("Paths")!.GetValue(vfxIndex)!;
+        var catalogType = asm.GetType("Brio.UI.Windows.CatalogWindow", true)!;
+        var selectDual = catalogType.GetMethod("LoadDualBoundVfx", BindingFlags.Static | BindingFlags.NonPublic)!;
+        var candidates = (System.Collections.IEnumerable)selectDual.Invoke(null, [vfxPaths])!;
+        var pathProperty = asm.GetType("Brio.Resources.Extra.GamePathInfo", true)!.GetProperty("Path")!;
+        var expectedDual = dualPaths.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        string ReadPath(object item) => (string)pathProperty.GetValue(item)!;
+        var actualDual = candidates.Cast<object>().Select(ReadPath).ToArray();
+        Check(actualDual.Length == dualPaths.Length && expectedDual.SetEquals(actualDual) &&
+            actualDual.SequenceEqual(((System.Collections.IEnumerable)vfxPaths).Cast<object>().Select(ReadPath).Where(expectedDual.Contains)),
+            "dual-bound filter matches the available catalog in order");
         var signature = string.Concat(media.Select(x => $"{x.Key}\t{x.Value}\n"));
         Check(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(signature))) ==
             "D054245C7732740007D428D2032034433FBE7CE6CA793FBC3547C71857446AEF", "all SGB/AVFX full path mappings");

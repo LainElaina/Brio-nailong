@@ -20,13 +20,13 @@
     "LoadPriority": 0,
     "IconUrl": "https://raw.githubusercontent.com/LainElaina/Brio-nailong/main/Resources/Images/Nailong.png",
     "Punchline": "国服集体动作工具，支持角色摆姿、镜头和场景编辑。",
-    "Changelog": "R4 为场景组和特效增加独立的在线预览开关，默认关闭。支持 WebP 动图和静音 MP4 片段，未找到 FFmpeg 时尝试显示封面。新增 22,664 条国服时间轴估算，悬停即可查看。",
+    "Changelog": "R6 包含 R5 的 1,954 条双端绑定候选。在物体目录 → 特效勾选「仅显示双端绑定特效」。进入集体动作，在动画控制 → 放大镜 → 技能 → 技能播放设置中指定施放者和目标，可调节命中延迟、循环播放。仅限本地演出，部分技能的特效与时序仍需实机验证。",
     "AcceptsFeedback": false,
-    "DownloadCount": 0,
+    "DownloadCount": 2,
     "TestingAssemblyVersion": "0.8.2.2",
     "TestingDalamudApiLevel": 15,
-    "DownloadLinkInstall": "https://github.com/LainElaina/Brio-nailong/releases/download/v0.8.2.2-r4/BrioNailong-CN-0.8.2.2-r4.zip",
-    "DownloadLinkTesting": "https://github.com/LainElaina/Brio-nailong/releases/download/v0.8.2.2-r4/BrioNailong-CN-0.8.2.2-r4.zip",
-    "DownloadLinkUpdate": "https://github.com/LainElaina/Brio-nailong/releases/download/v0.8.2.2-r4/BrioNailong-CN-0.8.2.2-r4.zip"
+    "DownloadLinkInstall": "https://github.com/LainElaina/Brio-nailong/releases/download/v0.8.2.2-r6/BrioNailong-CN-0.8.2.2-r6.zip",
+    "DownloadLinkTesting": "https://github.com/LainElaina/Brio-nailong/releases/download/v0.8.2.2-r6/BrioNailong-CN-0.8.2.2-r6.zip",
+    "DownloadLinkUpdate": "https://github.com/LainElaina/Brio-nailong/releases/download/v0.8.2.2-r6/BrioNailong-CN-0.8.2.2-r6.zip"
   }
 ]

@@ -1,4 +1,5 @@
 using Brio.Config;
+using Brio.Entities.Actor;
 using Brio.Resources;
 using Brio.Resources.Sheets;
 using Brio.Resources.Extra;
@@ -21,7 +22,11 @@ namespace Brio.UI.Controls.Selectors;
 
 public class ActionTimelineSelector(string id) : Selector<ActionTimelineSelectorEntry>(id)
 {
-    protected override Vector2 MinimumListSize { get; } = new(300, 300);
+    private readonly SkillPlaybackPanel _performance = new();
+    internal ActorEntity? CurrentActor { get; set; }
+    internal bool PickingSkill => !ExpressionsOnly && !_showFavorites && _showActions && _performance.Expanded;
+    protected override ImGuiSelectableFlags EntryFlags => PickingSkill ? ImGuiSelectableFlags.DontClosePopups : base.EntryFlags;
+    protected override Vector2 MinimumListSize => PickingSkill ? new(360, 150) : new(300, 300);
 
     protected override float EntrySize => _twoColumnLayout
         ? ImGui.GetTextLineHeight() * 2.2f
@@ -120,7 +125,7 @@ public class ActionTimelineSelector(string id) : Selector<ActionTimelineSelector
         if(!_isPinned)
             return;
 
-        ImGui.SetNextWindowSize(new Vector2(400, 500), ImGuiCond.FirstUseEver);
+        ImGui.SetNextWindowSize(new Vector2(420, 640), ImGuiCond.FirstUseEver);
 
         if(ImGui.Begin($"动画搜索选择器 ###{_id}_window2", ref _isWindowOpen, ImGuiWindowFlags.NoCollapse))
         {
@@ -375,9 +380,11 @@ public class ActionTimelineSelector(string id) : Selector<ActionTimelineSelector
 
         if(!_showFavorites && _showActions)
         {
+            if(_performance.Draw(CurrentActor, SoftSelected)) UpdateList();
             if(ImBrio.ButtonSelectorStrip("skill_phase", Vector2.Zero, ref _skillFilter, ["主动作", "起手", "命中", "坐骑"]))
                 UpdateList();
             ImBrio.VerticalPadding(4);
+            if(PickingSkill) return;
         }
 
         if(_showBlendable)
@@ -541,6 +548,9 @@ public class ActionTimelineSelector(string id) : Selector<ActionTimelineSelector
 
         if(item.TimelineType == ActionTimelineSelectorEntry.OriginalType.Raw && !_showRaw)
             return false;
+
+        if(PickingSkill && item.TimelineType == ActionTimelineSelectorEntry.OriginalType.Action)
+            return Matches(item, search);
 
         if(item.Slot != ActionTimelineSlots.Base && !_showBlendable)
             return false;

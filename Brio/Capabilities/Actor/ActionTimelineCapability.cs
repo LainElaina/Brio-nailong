@@ -198,6 +198,17 @@ public class ActionTimelineCapability : ActorCharacterCapability
         Character.Native()->Timeline.TimelineSequencer.PlayTimeline(actionTimeline);
     }
 
+    internal unsafe void StopPerformance(HashSet<ushort> played)
+    {
+        // Do not reset user speed, base overrides or an unrelated replacement motion.
+        foreach(var current in Character.Native()->Timeline.TimelineSequencer.TimelineIds)
+        {
+            if(!played.Contains(current)) continue;
+            BlendTimeline(3);
+            break;
+        }
+    }
+
     public void Stop()
     {
         if(HasBaseOverride)

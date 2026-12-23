@@ -40,6 +40,7 @@ public abstract class Selector<T> where T : class
     protected abstract SelectorFlags Flags { get; }
 
     protected virtual int Columns => 1;
+    protected virtual ImGuiSelectableFlags EntryFlags => ImGuiSelectableFlags.AllowDoubleClick;
     protected virtual float EntryButtonWidth => 0f;
     protected virtual float SearchRightReservedWidth => 0f;
     protected Vector2 CurrentSelectableSize => _selectableSize;
@@ -212,8 +213,9 @@ public abstract class Selector<T> where T : class
                                 {
                                     var startPos = ImGui.GetCursorPos();
                                     bool isSoftSelected = IsItemSoftSelected(item);
-                                    bool wasSoftSelected = ImGui.Selectable($"###entry", isSoftSelected, ImGuiSelectableFlags.AllowDoubleClick, _selectableSize);
-                                    bool wasSelected = wasSoftSelected && ImGui.IsMouseDoubleClicked(ImGuiMouseButton.Left);
+                                    bool wasSoftSelected = ImGui.Selectable($"###entry", isSoftSelected, EntryFlags, _selectableSize);
+                                    bool wasSelected = wasSoftSelected && (EntryFlags & ImGuiSelectableFlags.AllowDoubleClick) != 0
+                                        && ImGui.IsMouseDoubleClicked(ImGuiMouseButton.Left);
                                     var endPos = ImGui.GetCursorPos();
 
                                     if(ImGui.IsItemVisible())

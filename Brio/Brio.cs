@@ -210,6 +210,7 @@ public class Brio(IDalamudPluginInterface pluginInterface) : IAsyncDalamudPlugin
         serviceCollection.AddSingleton<LightingService>();
         serviceCollection.AddSingleton<TimelineIdentification>();
         serviceCollection.AddSingleton<WorldObjectService>();
+        serviceCollection.AddSingleton<SkillPlaybackService>();
         serviceCollection.AddSingleton<ReferenceImageService>();
         serviceCollection.AddSingleton<PathMetadataService>();
         serviceCollection.AddSingleton<QuickAccessService>();

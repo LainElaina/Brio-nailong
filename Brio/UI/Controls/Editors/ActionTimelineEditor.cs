@@ -2,6 +2,7 @@ using Brio.Capabilities.Actor;
 using Brio.Config;
 using Brio.Entities;
 using Brio.Files;
+using Brio.Game.Actor;
 using Brio.Game.Actor.Extensions;
 using Brio.Game.Cutscene;
 using Brio.Game.GPose;
@@ -80,6 +81,7 @@ public class ActionTimelineEditor
 
     private void HandleSelectorChanges()
     {
+        if(_globalTimelineSelector.PickingSkill) return;
         if(_globalTimelineSelector.SoftSelectionChanged && _globalTimelineSelector.SoftSelected != null)
         {
             if(_isBaseMode)
@@ -116,6 +118,7 @@ public class ActionTimelineEditor
     {
         _capability = capability;
 
+        _globalTimelineSelector.CurrentActor = capability.Actor;
         _globalTimelineSelector.DrawAsWindow();
 
         HandleSelectorChanges();
@@ -124,6 +127,12 @@ public class ActionTimelineEditor
 
         ImBrio.SeparatorText("当前动画");
 
+        if(Brio.TryGetService<SkillPlaybackService>(out var playback) && playback.Active)
+        {
+            if(ImGui.SmallButton("停止技能演出")) playback.Stop();
+            ImGui.SameLine();
+            ImGui.TextUnformatted(playback.Status);
+        }
         DrawBaseOverride();
         DrawBlend();
         DrawOverallSpeed(drawAdvanced);

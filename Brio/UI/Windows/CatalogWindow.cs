@@ -1154,15 +1154,8 @@ public class CatalogWindow : Window, IDisposable
     }
     private static List<GamePathInfo> LoadDualBoundVfx(IEnumerable<GamePathInfo> catalog)
     {
-        using var stream = typeof(CatalogWindow).Assembly.GetManifestResourceStream("Brio.Resources.Embedded.Data.avfx_dual_bound.txt");
-        if(stream == null) return [];
-        using var reader = new StreamReader(stream);
-        var paths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        while(reader.ReadLine() is { } path)
-            paths.Add(path);
-
         // Keep client availability and the same sort order as the full catalog.
-        return [.. catalog.Where(entry => paths.Contains(entry.Path))];
+        return [.. catalog.Where(entry => DualBoundVfx.Contains(entry.Path))];
     }
 
     private void ApplyVfxFilter()

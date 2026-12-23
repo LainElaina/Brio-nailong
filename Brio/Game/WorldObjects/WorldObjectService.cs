@@ -400,8 +400,14 @@ public class WorldObjectService : MediatorSubscriberBase
         return target == null ? null : SpawnActorVfxOnTargetInternal(path, target, targetName, kind);
     }
 
+    // Performance effects belong to the running performance, never to the saved scene.
+    internal ActorVfxObject? SpawnSkillEffect(string path, ActorEntity caster, ActorEntity target)
+        => SpawnActorVfxOnTargetInternal(path, target.GameObject, target.FriendlyName,
+            ActorVfxObject.ActorVfxKind.Target, caster.GameObject, caster.FriendlyName, transient: true);
+
     private unsafe ActorVfxObject? SpawnActorVfxOnTargetInternal(string path, IGameObject target, string targetName,
-        ActorVfxObject.ActorVfxKind kind = ActorVfxObject.ActorVfxKind.Actor, IGameObject? caster = null, string? casterName = null)
+        ActorVfxObject.ActorVfxKind kind = ActorVfxObject.ActorVfxKind.Actor, IGameObject? caster = null, string? casterName = null,
+        bool transient = false)
     {
         string text = ActorVfxObject.KindName(kind);
         if (!_gPoseService.IsGPosing || string.IsNullOrWhiteSpace(path) || target == null || target.Address == IntPtr.Zero)
@@ -428,7 +434,7 @@ public class WorldObjectService : MediatorSubscriberBase
             Brio.Log.Warning($"[ActorVfx诊断] B: ActorVfxLifecycleHooked=False → 本条直接放弃（返回 null，不生成） path={path} 目标='{targetName}'（{text}）");
             return null;
         }
-        _vfxService.RemoveHandledVFX(path);
+        if(!transient) _vfxService.RemoveHandledVFX(path);
         global::Brio.Game.VFX.Intertop.VfxData* ptr = _vfxService.CreateActorVFX(path, caster ?? target, target);
         if (ptr == null)
         {
@@ -441,6 +447,7 @@ public class WorldObjectService : MediatorSubscriberBase
             Rotation = Quaternion.Identity,
             Scale = new Vector3(1f, 1f, 1f)
         }, kind, caster, casterName);
+        if(transient) return actorVfxObject;
         actorVfxObject.SetIndex(_spawnedObjects.Add(actorVfxObject));
         CreateAndAttachEntity(actorVfxObject);
         return actorVfxObject;

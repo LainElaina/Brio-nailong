@@ -34,6 +34,12 @@ public class CatalogWindow : Window, IDisposable
     private readonly QuickAccessService _quickAccess;
 
     private readonly ModelPreviewService _previews;
+    private readonly ITextureProvider _textures;
+    private FViewerPreview? _viewer;
+    private bool _showViewer, _lockEffect, _pauseEffect, _mannequins = true;
+    private float _angle = -15, _radius = 7, _distance = 3;
+    private string? _hoveredEffect, _candidate;
+    private long _hoverStart;
     private bool PreviewEnabled(ObjectPathKind kind) => kind switch
     {
         ObjectPathKind.Model => _configurationService.Configuration.Interface.OnlineModelPreviews,
@@ -119,6 +125,7 @@ public class CatalogWindow : Window, IDisposable
         _pathMetadata = pathMetadata;
         _clientState = clientState;
         _previews = new(textures);
+        _textures = textures;
 
         this.AllowBackgroundBlur = false;
 
@@ -134,6 +141,7 @@ public class CatalogWindow : Window, IDisposable
     public override void Draw()
     {
         _previews.Update();
+        _hoveredEffect = null;
         ImBrio.BlurWindow();
 
         float iconSize = 48 * ImGuiHelpers.GlobalScale;
@@ -233,6 +241,11 @@ public class CatalogWindow : Window, IDisposable
                 }
                 break;
         }
+
+        if (categorySelection == 2 && _showViewer)
+            DrawViewer();
+        else if (_viewer != null)
+            StopViewer();
 
         void loadPaths()
         {
@@ -799,6 +812,95 @@ public class CatalogWindow : Window, IDisposable
         }
         DrawPreviewToggle(ObjectPathKind.VFX);
         ImGui.TextUnformatted($"{_filteredVfx.Count:N0} / {VfxSource.Count:N0} 条");
+        if (categorySelection == 2)
+        {
+            ImGui.Checkbox("实时预览 · FViewer（实验）", ref _showViewer);
+            ImBrio.AttachToolTip("悬停查看本机 AVFX，不在场景中生成。首次从 GitHub 获取播放器，之后使用缓存。\n需要 WebView2 和 .NET 10 桌面运行时。与在线样片开关独立。");
+        }
+    }
+
+    private void DrawViewer()
+    {
+        if (_candidate != _hoveredEffect)
+        {
+            _candidate = _hoveredEffect;
+            _hoverStart = Environment.TickCount64;
+        }
+        if (!_lockEffect && _candidate != null && _candidate != _viewer?.Current &&
+            Environment.TickCount64 - _hoverStart >= 300)
+        {
+            _viewer ??= new(_textures, Brio.DataManager.GameData.DataPath.FullName);
+            _viewer.Select(_candidate);
+            _pauseEffect = false;
+        }
+
+        var scale = ImGuiHelpers.GlobalScale;
+        var pos = ImGui.GetWindowPos();
+        var width = 350 * scale;
+        var right = pos.X + ImGui.GetWindowWidth() + 6;
+        var left = right + width < ImGui.GetIO().DisplaySize.X ? right : Math.Max(0, pos.X - width - 6);
+        ImGui.SetNextWindowPos(new Vector2(left, pos.Y), ImGuiCond.FirstUseEver);
+        ImGui.SetNextWindowSize(new Vector2(width, 545 * scale), ImGuiCond.FirstUseEver);
+        if (ImGui.Begin("特效实时预览 · FViewer###brio_fviewer", ref _showViewer, ImGuiWindowFlags.NoCollapse))
+        {
+            if (_viewer == null)
+            {
+                ImGui.TextWrapped("将鼠标停在特效名称或图标上约 0.3 秒。只看预览无需点击，左键仍会在场景中生成特效。");
+                ImGui.TextWrapped("首次使用从 GitHub 下载播放器。仅需本机实时渲染时，可关闭 XIV-preview 在线样片。");
+            }
+            else
+            {
+                _viewer.Update();
+                ImGui.TextUnformatted(Path.GetFileName(_viewer.Current) ?? "");
+                ImBrio.AttachToolTip(_viewer.Current ?? "");
+                if (_viewer.Image is { } image)
+                    ImGui.Image(image.Handle, new Vector2(Math.Min(400 * scale, ImGui.GetContentRegionAvail().X)));
+                ImGui.TextWrapped(_viewer.Status);
+                ImGui.Checkbox("锁定当前", ref _lockEffect);
+                ImGui.SameLine();
+                if (ImGui.Button(_pauseEffect ? "继续" : "暂停"))
+                {
+                    _pauseEffect = !_pauseEffect;
+                    _viewer.Send(_pauseEffect ? "pause" : "play");
+                }
+                ImGui.SameLine();
+                if (ImGui.Button("重播"))
+                {
+                    _pauseEffect = false;
+                    _viewer.Send("restart");
+                }
+                var changed = ImGui.Checkbox("显示人偶", ref _mannequins);
+                ImGui.SameLine();
+                if (ImGui.Button("重置视角"))
+                {
+                    _angle = -15;
+                    _radius = 7;
+                    _distance = 3;
+                    changed = true;
+                }
+                changed |= ImGui.SliderFloat("视角", ref _angle, -180, 180, "%.0f°");
+                changed |= ImGui.SliderFloat("镜头距离", ref _radius, 1, 40, "%.1f");
+                changed |= ImGui.SliderFloat("人偶间距", ref _distance, 0, 20, "%.1f");
+                if (changed)
+                    _viewer.Send(FormattableString.Invariant($"view {_angle} {_radius} {_distance} {(_mannequins ? 1 : 0)}"));
+            }
+        }
+        ImGui.End();
+        if (!_showViewer) StopViewer();
+    }
+
+    public override void OnClose() => StopViewer();
+
+    private void StopViewer()
+    {
+        _viewer?.Dispose();
+        _viewer = null;
+        _showViewer = _lockEffect = _pauseEffect = false;
+        _candidate = null;
+        _mannequins = true;
+        _angle = -15;
+        _radius = 7;
+        _distance = 3;
     }
 
     private unsafe void DrawWorldList(List<GamePathInfo> items, List<ListRowRef> rows, ObjectPathKind kind, string idPrefix)
@@ -992,7 +1094,10 @@ public class CatalogWindow : Window, IDisposable
         ImGui.TextUnformatted(name);
         ImGui.TextUnformatted(path);
         if (kind == ObjectPathKind.VFX)
+        {
+            _hoveredEffect = path;
             ImGui.TextDisabled(AvfxTimeline.Describe(path));
+        }
         if (!PreviewEnabled(kind)) return;
         var image = _previews.Hover(_pathMetadata.PathDatabase, path, ImGui.GetFrameCount(), out var status);
         if(image != null)
@@ -1286,6 +1391,7 @@ public class CatalogWindow : Window, IDisposable
         if(!newState)
         {
             _vfxCaster = _vfxReceiver = null;
+            StopViewer();
             IsOpen = false;
         }
     }
@@ -1294,6 +1400,7 @@ public class CatalogWindow : Window, IDisposable
     {
         _gPoseService.OnGPoseStateChange -= OnGPoseStateChange;
         _previews.Dispose();
+        StopViewer();
     }
 }
 

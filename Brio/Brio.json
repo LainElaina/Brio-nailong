@@ -1,4 +1,4 @@
-﻿{
+{
   "Author": "Minmoose, Asgard, MeowZWR and contributors / LainElaina & KanameMadoka520",
   "Name": "Brio 奶龙版",
   "InternalName": "Brio",
@@ -19,6 +19,6 @@
   "LoadPriority": 0,
   "IconUrl": "https://raw.githubusercontent.com/LainElaina/Brio-nailong/main/Resources/Images/Nailong.png",
   "Punchline": "国服集体动作工具，支持角色摆姿、镜头和场景编辑。",
-  "Changelog": "R6 包含 R5 的 1,954 条双端绑定候选。在物体目录 → 特效勾选「仅显示双端绑定特效」。进入集体动作，在动画控制 → 放大镜 → 技能 → 技能播放设置中指定施放者和目标，可调节命中延迟、循环播放。仅限本地演出，部分技能的特效与时序仍需实机验证。",
+  "Changelog": "R7 新增 Windows 实时预览（实验）。集体动作中打开「实体 → ＋ → 打开物体目录 → 特效」，勾选「实时预览 · FViewer」，搜索 ab_2bw015c1c 并悬停。支持锁定、暂停、重播、调整镜头和人偶间距。首次联网获取播放器，之后读取本机游戏资源。需要 WebView2 和 .NET 10 桌面运行时 x64。",
   "AcceptsFeedback": false
 }

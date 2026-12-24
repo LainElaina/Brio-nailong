@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="506" viewBox="0 0 1080 506" role="img" aria-labelledby="title desc">
+<title id="title">在物体目录中开启 FViewer，悬停查看实时特效</title>
+<desc id="desc">选特效，勾选实时预览，搜索 ab_2bw015c1c，悬停在搜索结果上。右侧显示预览小窗下方的控制项。</desc>
+<style>
+text{font-size:20px;font-family:'Microsoft YaHei','Noto Sans CJK SC',sans-serif;fill:#edf1fa}
+.head{font-weight:bold;font-size:24px}.small{font-size:17px;fill:#bfcbdf}.code{font-size:19px;font-family:Consolas,monospace;fill:#e9e3ff}
+.panel{fill:#242833;stroke:#424754}.field{fill:#353b4b}.check{fill:#7455df}.active{fill:#312e4a;stroke:#a996ff;stroke-width:2}
+.tick{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.line{stroke:#576075;stroke-width:7;stroke-linecap:round}.knob{fill:#c4b5fd}
+.num{fill:#171827;text-anchor:middle;font-size:18px;font-weight:bold}.dot{fill:#ffdc88}
+</style>
+<rect width="1080" height="506" rx="16" fill="#161923"/>
+<text class="head" x="32" y="43">物体目录 · 特效</text>
+<text class="head" x="598" y="43">实时预览小窗 · 画面下方</text>
+<text class="small" x="920" y="42">R7 界面示意</text>
+<rect class="panel" x="24" y="64" width="542" height="416" rx="10"/>
+<rect class="panel" x="588" y="64" width="468" height="416" rx="10"/>
+<text x="48" y="104">家具　世界物体</text>
+<rect class="check" x="202" y="78" width="90" height="38" rx="5"/><text x="227" y="104">特效</text>
+<text x="308" y="104">按路径生成　场景组</text>
+<rect class="field" x="46" y="131" width="498" height="36" rx="4"/><text x="58" y="156">自动识别</text><text x="514" y="156">▾</text>
+<rect class="active" x="46" y="179" width="498" height="40" rx="5"/>
+<text class="code" x="60" y="205">ab_2bw015c1c</text><text class="small" x="426" y="205">搜索</text>
+<circle class="dot" cx="520" cy="199" r="14"/><text class="num" x="520" y="205">2</text>
+<text class="small" x="50" y="250">全部资料片　▾　　　　全部资产类型　▾</text>
+<rect class="field" x="50" y="268" width="22" height="22" rx="4"/><text x="84" y="286">仅显示双端绑定特效</text>
+<rect class="field" x="50" y="307" width="22" height="22" rx="4"/><text x="84" y="325">在线预览 · XIV-preview</text>
+<rect class="active" x="46" y="341" width="498" height="42" rx="5"/>
+<rect class="check" x="51" y="351" width="22" height="22" rx="4"/><path class="tick" d="M55 362l5 5 9-11"/>
+<text x="84" y="369">实时预览 · FViewer（实验）</text>
+<circle class="dot" cx="520" cy="362" r="14"/><text class="num" x="520" y="368">1</text>
+<path d="M46 399H544" stroke="#54586a"/>
+<rect class="field" x="46" y="414" width="498" height="46" rx="5"/>
+<text class="code" x="60" y="443">ab_2bw015c1c.avfx</text>
+<path d="M277 431l6 26 6-8 10-2Z" fill="#fff" stroke="#111" stroke-width="2"/>
+<text class="small" x="379" y="443">悬停 0.3 秒</text>
+<circle class="dot" cx="520" cy="437" r="14"/><text class="num" x="520" y="443">3</text>
+<text class="small" x="614" y="103">本机实时渲染 · 模拟人偶</text>
+<rect class="check" x="616" y="135" width="22" height="22" rx="4"/><path class="tick" d="M620 146l5 5 9-11"/>
+<text x="650" y="153">锁定当前</text>
+<rect class="field" x="766" y="127" width="97" height="39" rx="5"/><text x="794" y="153">暂停</text>
+<rect class="field" x="878" y="127" width="97" height="39" rx="5"/><text x="906" y="153">重播</text>
+<rect class="check" x="616" y="189" width="22" height="22" rx="4"/><path class="tick" d="M620 200l5 5 9-11"/>
+<text x="650" y="207">显示人偶</text>
+<rect class="field" x="766" y="181" width="134" height="39" rx="5"/><text x="792" y="207">重置视角</text>
+<path class="line" d="M620 262H882 M620 317H882 M620 372H882"/>
+<circle class="knob" cx="740" cy="262" r="10"/><circle class="knob" cx="660" cy="317" r="10"/><circle class="knob" cx="659" cy="372" r="10"/>
+<text x="913" y="269">视角</text><text x="913" y="324">镜头距离</text><text x="913" y="379">人偶间距</text>
+<path d="M614 403H1030" stroke="#54586a"/>
+<text x="615" y="443" style="fill:#ffdc88;font-size:18px">只看预览请悬停，左键会在场景中生成特效。</text>
+</svg>

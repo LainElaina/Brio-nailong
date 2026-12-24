@@ -11,6 +11,12 @@
 3. 输入 /brio 打开窗口。0.8.1.0 用于验证中文界面、发型、面彩、状态图标和旧场景。0.8.2.0 包含基础版功能，另有特效拍摄和物体缩略图。
 4. 回退时先停止拍摄并退出集体动作，停用当前开发插件，移除该开发路径，改用基础版或重新启用原版。旧版可能无法识别新增的三种绑定特效，请使用旧场景副本。如需恢复旧配置，在游戏退出后还原备份。
 
+## 0.8.2.2 R7 奶龙版验收
+
+- 按 [FViewer 图解](README.md#fviewer) 关闭在线样片并打开实时预览。在列表和网格中分别悬停 `ab_2bw015c1c`，检查蓝色光束和人偶。只悬停时场景内应无新增实体。
+- 锁定后悬停其他特效，检查小窗文件名不变。暂停后调整镜头，再重播。解除锁定，改搜 `abi_as011c2h`，应切换到金色特效。退出目录后确认 FViewerHost 退出。
+- 解压完整安装包，运行 `.\Tests\FViewerSmoke.ps1 -Bin '解压目录' -Sqpack '游戏目录\game\sqpack'`。首次运行需要连接 GitHub。
+
 ## 0.8.2.2 R6 奶龙版验收
 
 - 按[双端筛选图解](README.md#dual-bound)关闭在线预览并勾选筛选框。清空条件时应显示 1,954 条，搜 `ab_2bw017c0c` 应只剩一条。检查切换视图和取消勾选是否保留搜索词。
@@ -60,5 +66,5 @@ $sdk = "$env:LOCALAPPDATA\Microsoft\dotnet"
 $env:PATH = "$sdk;$env:PATH"
 $env:DOTNET_ROOT = $sdk
 $test = Join-Path $env:TEMP ("BrioNailong-" + [guid]::NewGuid())
-dotnet run -c Release --project Tests/PackageCheck -- ..\release\BrioNailong-CN-0.8.2.2-r6.zip $test (Get-Command ffmpeg.exe).Source
+dotnet run -c Release --project Tests/PackageCheck -- ..\release\BrioNailong-CN-0.8.2.2-r7.zip $test (Get-Command ffmpeg.exe).Source
 ~~~

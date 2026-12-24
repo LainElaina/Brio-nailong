@@ -22,13 +22,15 @@ try {
     dotnet build brio.slnx -c Release -p:DebugType=None -p:DebugSymbols=false "-p:Version=$version" -p:RestoreLockedMode=true
     if ($LASTEXITCODE) { throw 'Build failed.' }
     $bin = (Resolve-Path 'Brio/bin/x64/Release').Path
+    dotnet build Tools/FViewerHost -c Release -p:DebugType=None -p:DebugSymbols=false -p:RestoreLockedMode=true -o "$bin\tools\fviewer"
+    if ($LASTEXITCODE) { throw 'FViewer host build failed.' }
     $manifest = Get-Content "$bin\Brio.json" -Raw -Encoding utf8 | ConvertFrom-Json
     if ($manifest.Name -ne 'Brio 奶龙版' -or $manifest.InternalName -ne 'Brio' -or $manifest.DalamudApiLevel -ne 15 -or
         $manifest.AssemblyVersion -ne $version -or [Reflection.AssemblyName]::GetAssemblyName("$bin\Brio.dll").Version.ToString() -ne $version) {
         throw 'Manifest mismatch.'
     }
     $null = New-Item -ItemType Directory -Path $Output -Force
-    $file = Join-Path (Resolve-Path $Output).Path "BrioNailong-CN-$version-r6.zip"
+    $file = Join-Path (Resolve-Path $Output).Path "BrioNailong-CN-$version-r7.zip"
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     $webpExe = Join-Path $bin 'tools\libwebp\img2webp.exe'
     $webpHash = 'A99FEDA6C34649A381E37E999D1318C571AD9F3FC7F2624B093B0C92EC56B5B1'
@@ -53,6 +55,11 @@ try {
         $null = [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, "$PSScriptRoot\Resources\Images\Nailong.png", 'images/icon.png')
         $null = [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, "$PSScriptRoot\ThirdParty\Nailong\LICENSE.txt", 'ThirdParty/Nailong/LICENSE.txt')
         $files = @('tools/webp/MagicScaler-LICENSE', 'tools/webp/MagicScaler-notices', 'tools/webp/LICENSE', 'tools/webp/third-party-notices', 'tools/libwebp/img2webp.exe', 'Brio.json', 'Brio.deps.json', 'Brio.dll', 'Brio.API.dll')
+        foreach ($asset in 'FViewerHost.exe','FViewerHost.dll','FViewerHost.runtimeconfig.json','FViewerHost.deps.json',
+            'Microsoft.Web.WebView2.Core.dll','Microsoft.Web.WebView2.WinForms.dll','runtimes/win-x64/native/WebView2Loader.dll',
+            'LICENSE.txt','NOTICE.txt','FViewer-LICENSE.txt','FViewer-NOTICES.md') {
+            $files += "tools/fviewer/$asset"
+        }
         foreach ($dep in $deps.targets.($deps.runtimeTarget.name).PSObject.Properties.Value) {
             foreach ($asset in $dep.runtime.PSObject.Properties.Name) {
                 if ($asset) { $files += [IO.Path]::GetFileName($asset) }

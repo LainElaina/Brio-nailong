@@ -11,6 +11,12 @@
 3. 输入 /brio 打开窗口。0.8.1.0 用于验证中文界面、发型、面彩、状态图标和旧场景。0.8.2.0 包含基础版功能，另有特效拍摄和物体缩略图。
 4. 回退时先停止拍摄并退出集体动作，停用当前开发插件，移除该开发路径，改用基础版或重新启用原版。旧版可能无法识别新增的三种绑定特效，请使用旧场景副本。如需恢复旧配置，在游戏退出后还原备份。
 
+## 0.8.2.3 奶龙版验收
+
+- 用卫月仓库和开发路径分别检查窗口版本号，按[预览修复](README.md#fviewer-help)验证两条特效。模拟缺件时使用临时解压目录，保留实际安装目录。
+- 运行 `dotnet run -c Release --project Tests/PluginLoad -- '解压目录' '游戏目录\game\sqpack'`，环境变量 `DALAMUD_HOME` 指向国服卫月开发目录。检查内存加载、缺少路径、两条报错资源、光束和纹理回收。
+- 在空白测试场景生成多个同名特效和不同名特效。按[批量删除](README.md#batch-delete)检查 Shift 正反选、Ctrl + Shift 追加、同名选择、取消和确认。核对默认相机不可选，文件夹中未勾选的子项保留，退出集体动作时不会保留未确认的删除。
+
 ## 0.8.2.2 R7 奶龙版验收
 
 - 按 [FViewer 图解](README.md#fviewer) 关闭在线样片并打开实时预览。在列表和网格中分别悬停 `ab_2bw015c1c`，检查蓝色光束和人偶。只悬停时场景内应无新增实体。
@@ -66,5 +72,5 @@ $sdk = "$env:LOCALAPPDATA\Microsoft\dotnet"
 $env:PATH = "$sdk;$env:PATH"
 $env:DOTNET_ROOT = $sdk
 $test = Join-Path $env:TEMP ("BrioNailong-" + [guid]::NewGuid())
-dotnet run -c Release --project Tests/PackageCheck -- ..\release\BrioNailong-CN-0.8.2.2-r7.zip $test (Get-Command ffmpeg.exe).Source
+dotnet run -c Release --project Tests/PackageCheck -- ..\release\BrioNailong-CN-0.8.2.3.zip $test (Get-Command ffmpeg.exe).Source
 ~~~

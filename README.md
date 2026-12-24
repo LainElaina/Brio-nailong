@@ -8,13 +8,13 @@
 
 Brio 奶龙版 是面向《最终幻想 XIV》国服的 [Brio](https://github.com/Etheirys/Brio) 非官方分支。保留角色摆姿、外观、动作时间轴、灯光、相机和场景管理，整合国服适配、中文界面和图标修复。本版支持**按坐骑查动作和骑姿、在两名演员间生成目标特效、批量拍摄 VFX、在线预览世界物体、场景组和特效，以及本地制作缩略图**。其中，VFX 功能由 **Crescent** 原创开发，Brio 奶龙版 负责国服移植与适配。
 
-**0.8.2.2 R7** · Windows x64 · 国服卫月 Dalamud API 15 · 主命令 `/brio`
+**0.8.2.3** · Windows x64 · 国服卫月 Dalamud API 15 · 主命令 `/brio`
 
-[下载 R7 国服安装包](https://github.com/LainElaina/Brio-nailong/releases/download/v0.8.2.2-r7/BrioNailong-CN-0.8.2.2-r7.zip) · [复制卫月仓库地址](#install) · [查看发布说明](https://github.com/LainElaina/Brio-nailong/releases/tag/v0.8.2.2-r7)
+[下载 0.8.2.3 国服安装包](https://github.com/LainElaina/Brio-nailong/releases/download/v0.8.2.3/BrioNailong-CN-0.8.2.3.zip) · [复制卫月仓库地址](#install) · [查看发布说明](https://github.com/LainElaina/Brio-nailong/releases/tag/v0.8.2.3)
 
-**R7 新增 [FViewer 实时预览图解](#fviewer)。** 把鼠标停在特效上，先看两个人偶间的光束，再决定要不要放进场景。R7 包含 R5 的[双端绑定筛选](#dual-bound)和 R6 的[双演员技能演出](#skill-playback)，可直接安装。
+**0.8.2.3 修复 FViewer 的 `path1` 报错，新增 Shift 连选和[批量删除](#batch-delete)。** 如果所有特效都提示检查运行时，请先[升级并重试](#fviewer-help)。想看蓝色光束，跟着 [FViewer 图解](#fviewer) 操作。
 
-[安装与备份](#install) · [查坐骑动作和资源](#lookup) · [打开物体目录](#catalog) · [实时预览 AVFX](#fviewer) · [在线预览与特效时长](#thumb) · [A 对 B 放特效](#bind) · [拍出第一张动图](#first) · [批量拍摄](#batch) · [批量导出物体图](#export) · [排错与回退](#help) · [源码构建](#build)
+[安装与备份](#install) · [查坐骑动作和资源](#lookup) · [打开物体目录](#catalog) · [实时预览 AVFX](#fviewer) · [预览修复](#fviewer-help) · [批量删除](#batch-delete) · [在线预览与特效时长](#thumb) · [A 对 B 放特效](#bind) · [拍出第一张动图](#first) · [批量拍摄](#batch) · [批量导出物体图](#export) · [排错与回退](#help) · [源码构建](#build)
 
 ## 新功能解决什么问题
 
@@ -27,7 +27,7 @@ Brio 奶龙版 是面向《最终幻想 XIV》国服的 [Brio](https://github.co
 | 查坐骑动作或试骑姿 | **动画控制 → 坐骑动画** | 动画 ID、主座骑姿和分开控制的骑手与坐骑 |
 | 让 A 向 B 演示一项技能 | [动画控制 → 放大镜 → 技能 → 技能播放设置](#skill-playback) | 按技能 ID 组合起手、主动作、关联特效和目标命中，可调时间、循环或停止 |
 | 看整组布景或特效片段 | [物体目录 → 场景组或特效 → 在线预览](#thumb) | 悬停看图或静音播放，关闭预览也可看特效时长 |
-| 看本机 AVFX，换角度观察两人间的光束 | [物体目录 → 特效 → 实时预览 · FViewer](#fviewer) | R7 实验功能，首次联网获取播放器，之后可离线使用 |
+| 看本机 AVFX，换角度观察两人间的光束 | [物体目录 → 特效 → 实时预览 · FViewer](#fviewer) | 实验功能，首次联网获取播放器，之后可离线使用 |
 | 看建筑或道具长什么样 | [物体目录 → 世界物体 → 在线预览](#thumb) | 悬停查看 XIV-preview 图片或本地物品图标 |
 | 给角色挂光效，或让 A 对 B 放特效 | [物体目录 → 特效 → 目标特效](#bind) | 可以分别指定施放者和目标，生成后能换人或重播 |
 | 找可能在两人之间连线或飞行的特效 | [物体目录 → 特效 → 仅显示双端绑定特效](#dual-bound) | 从 1,954 条国服候选中按路径或文件名搜索，离线可用 |
@@ -58,9 +58,9 @@ Brio 奶龙版 是面向《最终幻想 XIV》国服的 [Brio](https://github.co
 https://raw.githubusercontent.com/LainElaina/Brio-nailong/main/repo.json
 ```
 
-**从 R6 或更早的同版本修订包升级。** 仓库地址没有变化，窗口版本号仍显示 `0.8.2.2`。如果卫月没有提示更新，请先备份、停用旧版，通过同一仓库重新安装奶龙版。使用开发路径的用户请按方式二替换整个插件目录。两种方式选一种即可。
+**从 R7 或更早版本升级。** 仓库地址不变。先保存场景并退出集体动作。用卫月仓库安装的用户，在插件管理器刷新并更新奶龙版。使用开发路径的用户按方式二替换文件。两种方式只选一种。
 
-**确认已加载 R7。** 进入集体动作，在 **物体目录 → 特效** 中找到 [实时预览 · FViewer（实验）](#fviewer)。若只能看到「在线预览 · XIV-preview」，请检查当前启用的开发路径和安装来源。
+**确认已加载 0.8.2.3。** 输入 `/brio`，查看标题栏的版本号。仍显示 `0.8.2.2` 时，请停用再启用奶龙版，确认卫月加载的是新目录。不要同时启用仓库版和开发版。
 
 <details>
 <summary>已有的在线预览与点击笑声设置</summary>
@@ -75,7 +75,7 @@ https://raw.githubusercontent.com/LainElaina/Brio-nailong/main/repo.json
 
 ### 方式二　使用独立开发路径
 
-下载 [BrioNailong-CN-0.8.2.2-r7.zip](https://github.com/LainElaina/Brio-nailong/releases/download/v0.8.2.2-r7/BrioNailong-CN-0.8.2.2-r7.zip)。GitHub 的 **Code → Download ZIP** 提供源码，需先[构建](#build)。
+下载 [BrioNailong-CN-0.8.2.3.zip](https://github.com/LainElaina/Brio-nailong/releases/download/v0.8.2.3/BrioNailong-CN-0.8.2.3.zip)。GitHub 的 **Code → Download ZIP** 提供源码，需先[构建](#build)。
 
 完整解压到单独的固定目录，例如 `D:\FF14 Plugins\BrioNailong\`。升级已有开发版时可保留原目录名和卫月加载路径，退出游戏后完整更换文件。
 
@@ -104,6 +104,24 @@ BrioNailong/
 4. **启用并核对。** 在插件管理器的开发插件列表启用 **Brio 奶龙版**。按需开启随游戏启动。输入 `/brio`，进入集体动作（GPose），确认主窗口里能看到 **特效拍摄** 和 **物体缩略图**。
 
 > **一次只启用一版。** 奶龙版 沿用内部标识 `Brio`、配置目录、IPC 标识和 `/brio` 命令。请勿覆盖原版安装目录，也不要让两个版本同时读写配置。
+
+<a id="batch-delete"></a>
+## 批量删除实体
+
+**清理重复特效**　进入集体动作，点主窗口实体列表下方的 **批量删除…**。例如要清掉多次生成的 `w_seadom1b_o`，只需勾选其中一条，再点 **同名全选**。核对勾选行，确认其他特效没有被选中。
+
+![实体批量删除界面示意，从勾选同名特效到核对数量和确认删除](docs/images/40-batch-delete.svg)
+
+| 选择方式 | 操作 |
+| --- | --- |
+| 零散选择 | 普通列表按住 Ctrl 逐个点击。进入批量模式后直接逐行勾选即可。 |
+| 连续选择 | 点第一行，按住 Shift 点最后一行。可向上或向下选。Ctrl + Shift 可追加一段。 |
+| 同名全选 | 只勾选与最后点击的实体类型和显示名称相同的可删项。改过名字的同一资源需要另选。 |
+| 全选可删项 | 选择当前展开列表内全部可删除的实体，包括滚动区域外的项。先展开需要处理的文件夹。 |
+
+点 **核对删除** 查看按名称汇总的数量。点 **返回修改** 可调整选择，点 **确认删除** 才执行。删除无法撤销，建议先保存场景。普通列表已多选时，点工具栏垃圾桶也可进入批量模式。
+
+批量模式支持可删除的角色及随从、灯光、世界物体（含特效、家具和道具）、非默认相机、参考图和可编辑文件夹。灰色行不可选，默认相机、锁定或加载中的实体会跳过。删除文件夹会将未选子项移回父级，删除角色可能带走其随从。关闭主窗口或退出集体动作会取消待确认的选择。
 
 <a id="lookup"></a>
 ## 查坐骑动作和游戏资源
@@ -377,8 +395,24 @@ bgcommon/world/vfx_world/vfx/eff/w0smok001a_y.avfx
 
 诊断文件按任务情况生成。需要补拍时，把失败路径另存为新的清单，修正参数后再导入即可。
 
+<a id="fviewer-help"></a>
+## FViewer 无法预览时怎么办
+
+**看到 `Value cannot be null. (Parameter 'path1')` 时，先更新到 0.8.2.3。** 旧版在卫月从内存加载插件时可能找不到安装目录。新版会自动使用卫月提供的位置，这条报错无需重装 .NET 或 WebView2。
+
+1. 按[安装与升级](#install)更新后，确认标题栏已显示 **0.8.2.3**。进入 **实体 → ＋ → 打开物体目录 → 特效**，勾选 **实时预览 · FViewer（实验）**。
+2. 搜索 `ab_swd029_t0p` 或 `w_fire208n1y`，悬停在结果上。若仍提示启动失败，根据小窗提示处理，再点 **重新检测并重试**。无需重新搜索。
+3. 仍然失败时点 **复制诊断信息**，分享前检查文本中是否有个人路径。若只有个别特效看不到，先用[蓝色光束](#fviewer)检查播放器。
+
+| 小窗提示 | 处理方法 |
+| --- | --- |
+| 缺少 `tools/fviewer` 中的文件 | 卫月仓库用户重新安装奶龙版。开发路径用户解压整个安装包，不能只复制 Brio.dll。 |
+| 未找到 Lumina.dll | 用国服启动器更新卫月后重新启动游戏。 |
+| 缺少 WebView2 或桌面运行时 | 点击对应的微软入口。按提示安装 [WebView2 Runtime](https://developer.microsoft.com/zh-cn/microsoft-edge/webview2/) 或 [.NET 10 Desktop Runtime Windows x64](https://dotnet.microsoft.com/zh-cn/download/dotnet/10.0)。 |
+| 无法获取或校验播放器 | 检查 GitHub 连接后重试。程序会重新校验本地缓存，在缺失或损坏时重新下载。 |
+
 <a id="fviewer"></a>
-## 在 Windows 上实时预览 AVFX（R7 实验功能）
+## 在 Windows 上实时预览 AVFX（实验功能）
 
 先看效果，再放进场景。预览小窗使用两个模拟人偶，无需先生成第二名演员，也无需导入路径表或拍摄参考帧。功能默认关闭，使用时需要 Windows x64、国服卫月、WebView2 Runtime、支持 WebGL 2 的显卡驱动和 **.NET 10 桌面运行时 x64**。手动安装时请保留整个 `tools/fviewer` 目录。
 
@@ -502,7 +536,7 @@ $effect = 'vfx/action/ab_2bw015/eff/ab_2bw015c1c.avfx'
 
 | 现象 | 优先检查 |
 | --- | --- |
-| 主窗口没有新增按钮 | 确认加载的是 **Brio 奶龙版 0.8.2.2**。原版和 0.8.1.0 基础版没有这两个批量工具。 |
+| 主窗口没有新增按钮 | 确认加载的是 **Brio 奶龙版 0.8.2.3**。原版和 0.8.1.0 基础版没有这两个批量工具。 |
 | 按钮灰色或找不到开始按钮 | 进入集体动作，确认另一项拍摄任务已经停止，清单有有效路径且输出目录已填。长页面需要滚动到底部。 |
 | 导入后清单是空的 | 检查扩展名和路径格式。应填游戏内部路径，盘符开头的 Windows 路径、带引号的行和包含 `..` 的路径会被过滤。 |
 | 人物也被拍进了空场参考图 | 手动隐藏人物后重新采集。若确实要拍绑定特效，改用 **采集参考帧（有人物）** 做对照。 |
@@ -527,7 +561,7 @@ Set-Location Brio-nailong
 
 - 已经克隆但缺少 `Libs/Brio API` 时，先运行 `git submodule update --init --recursive`。
 - 自定义卫月位置可用 `.\build-cn.ps1 -DalamudHome 'D:\Dalamud\dev'`。传入直接包含 `Dalamud.dll` 的目录。
-- 构建脚本会校验卫月版本、还原锁定的依赖、构建 FViewer 辅助程序、下载并校验 libwebp 工具。R7 成品位于仓库的**上一级目录** `..\release\BrioNailong-CN-0.8.2.2-r7.zip`。按[安装步骤](#install)中的方式二加载。
+- 构建脚本会校验卫月版本、还原锁定的依赖、构建 FViewer 辅助程序、下载并校验 libwebp 工具。0.8.2.3 成品位于仓库的**上一级目录** `..\release\BrioNailong-CN-0.8.2.3.zip`。按[安装步骤](#install)中的方式二加载。
 - 开发依赖和插件包是两套文件。构建时使用本机卫月，分发包无需附带卫月本体。FFmpeg 为可选外部工具。
 
 ### 重新提取国服 AVFX 时间轴和双端绑定清单
@@ -549,7 +583,7 @@ if (Test-Path "$localSdk\sdk\10.*") {
     $env:PATH = "$localSdk;$env:PATH"
 }
 $testDir = Join-Path $env:TEMP ("BrioNailong-" + [guid]::NewGuid())
-$checkArgs = @('..\release\BrioNailong-CN-0.8.2.2-r7.zip', $testDir)
+$checkArgs = @('..\release\BrioNailong-CN-0.8.2.3.zip', $testDir)
 $ffmpeg = Get-Command ffmpeg.exe -ErrorAction SilentlyContinue
 if ($ffmpeg) { $checkArgs += $ffmpeg.Source }
 dotnet run -c Release --project Tests/PackageCheck -- @checkArgs

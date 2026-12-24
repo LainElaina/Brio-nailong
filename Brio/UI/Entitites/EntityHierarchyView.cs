@@ -16,7 +16,7 @@ using System.Numerics;
 
 namespace Brio.UI.Entitites;
 
-public class EntityHierarchyView(EntityManager entityManager, GPoseService gPoseService)
+public partial class EntityHierarchyView(EntityManager entityManager, GPoseService gPoseService)
 {
     private const float OffsetWidth = 18f;
     private static float ButtonWidth => ImGui.GetWindowContentRegionMax().X;
@@ -40,10 +40,11 @@ public class EntityHierarchyView(EntityManager entityManager, GPoseService gPose
             _lastSelectedId = selectedEntityId;
         }
 
-        if(ImGui.IsWindowHovered())
+        if(!_batchActive && ImGui.IsWindowHovered())
         {
             if(InputManagerService.ActionKeysPressed(InputAction.Interface_SelectAllActors))
             {
+                _rangeAnchor = null;
                 entityManager.ClearSelectedEntities();
                 foreach(var e in entityManager.TryGetAllActors())
                 {
@@ -55,6 +56,7 @@ public class EntityHierarchyView(EntityManager entityManager, GPoseService gPose
         using(ImRaii.PushId($"entity_hierarchy_{root.Id}"))
         {
             BuildVisibleEtities(root, debug, timeline);
+            PrepareBatch();
 
             var entityHeight = 24 * ImGuiHelpers.GlobalScale;
 
@@ -72,6 +74,11 @@ public class EntityHierarchyView(EntityManager entityManager, GPoseService gPose
                         {
                             using(ImRaii.Disabled(disabled))
                             {
+                                if (_batchActive)
+                                {
+                                    DrawBatchRow(entity, offset, entityHeight);
+                                    continue;
+                                }
                                 if(entity.Flags.HasFlag(EntityFlags.IsFolder))
                                 {
                                     DrawFolder(entity, selectedEntityId);
@@ -166,8 +173,24 @@ public class EntityHierarchyView(EntityManager entityManager, GPoseService gPose
 
             if(ImGui.Button($"###{entity.Id}_invs_button", new(width, 24 * ImGuiHelpers.GlobalScale)))
             {
-                if(InputManagerService.ActionKeysPressed(InputAction.Brio_Ctrl) && entityAllowsMultiSelect)
+                var ctrl = InputManagerService.ActionKeysPressed(InputAction.Brio_Ctrl) || ImGui.GetIO().KeyCtrl;
+                if (ImGui.GetIO().KeyShift && entityAllowsMultiSelect && !entity.Flags.HasFlag(EntityFlags.DisableSelection))
                 {
+                    var visible = _visibleItems.Where(row => !row.disabled &&
+                        row.entity.Flags.HasFlag(EntityFlags.AllowMultiSelect) &&
+                        !row.entity.Flags.HasFlag(EntityFlags.DisableSelection)).Select(row => row.entity).ToList();
+                    var range = BatchSelection<Entity>.Range(visible, _rangeAnchor ?? currentSelected, entity);
+                    if (range == null) Select(entity);
+                    else
+                    {
+                        _rangeAnchor ??= currentSelected;
+                        if (!ctrl) entityManager.ClearSelectedEntities();
+                        foreach (var item in range) entityManager.AddSelectedEntity(item.Id);
+                    }
+                }
+                else if(ctrl && entityAllowsMultiSelect)
+                {
+                    _rangeAnchor = entity;
                     var diableSelection = entity.Flags.HasFlag(EntityFlags.DisableSelection);
 
                     if(!currentSupportsMultiSelect && currentSelected != null)
@@ -422,6 +445,7 @@ public class EntityHierarchyView(EntityManager entityManager, GPoseService gPose
         }
 
         _lastSelectedId = entity.Id;
+        _rangeAnchor = entity;
         entityManager.SetSelectedEntity(entity);
     }
 }

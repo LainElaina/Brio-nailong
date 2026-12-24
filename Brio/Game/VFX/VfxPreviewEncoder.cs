@@ -22,7 +22,7 @@ internal static class VfxPreviewEncoder
         if (!string.IsNullOrWhiteSpace(configuredPath) && File.Exists(configuredPath))
             return Path.GetFullPath(configuredPath);
 
-        var pluginDir = Path.GetDirectoryName(typeof(VfxPreviewEncoder).Assembly.Location);
+        var pluginDir = Brio.PluginDirectory;
         if (pluginDir != null)
         {
             var bundled = Path.Combine(pluginDir, "tools", "libwebp", "img2webp.exe");

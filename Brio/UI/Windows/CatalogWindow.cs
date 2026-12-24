@@ -848,6 +848,31 @@ public class CatalogWindow : Window, IDisposable
                 ImGui.TextWrapped("将鼠标停在特效名称或图标上约 0.3 秒。只看预览无需点击，左键仍会在场景中生成特效。");
                 ImGui.TextWrapped("首次使用从 GitHub 下载播放器。仅需本机实时渲染时，可关闭 XIV-preview 在线样片。");
             }
+            else if (_viewer.Failed)
+            {
+                ImGui.TextWrapped(_viewer.Status);
+                if (ImGui.Button("重新检测并重试"))
+                {
+                    var path = _viewer.Current;
+                    _viewer.Dispose();
+                    _viewer = new(_textures, Brio.DataManager.GameData.DataPath.FullName);
+                    if (path != null) _viewer.Select(path);
+                    _viewer.Send(FormattableString.Invariant($"view {_angle} {_radius} {_distance} {(_mannequins ? 1 : 0)}"));
+                    _pauseEffect = false;
+                }
+                else
+                {
+                    ImGui.SameLine();
+                    if (ImGui.Button("复制诊断信息"))
+                        ImGui.SetClipboardText(_viewer.Diagnostic);
+                    if (_viewer.HelpUrl is { } url && ImGui.Button(_viewer.HelpLabel!))
+                    {
+                        try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url) { UseShellExecute = true }); }
+                        catch { ImGui.SetClipboardText(url); }
+                    }
+                    ImBrio.AttachToolTip("打开修复页面。浏览器无法启动时会复制网址。");
+                }
+            }
             else
             {
                 _viewer.Update();

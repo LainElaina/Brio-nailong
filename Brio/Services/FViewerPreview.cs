@@ -26,6 +26,11 @@ internal sealed class FViewerPreview : IDisposable
     private string? view;
     private volatile string status = "正在启动 Windows 播放器，首次使用需下载约 1.9 MB";
     public string Status => status;
+    public string? HelpUrl { get; private set; }
+    public string? HelpLabel { get; private set; }
+    public string Diagnostic { get; private set; } = "";
+    private volatile bool failed;
+    public bool Failed => failed;
     public IDalamudTextureWrap? Image { get; private set; }
     public string? Current { get; private set; }
 
@@ -93,14 +98,76 @@ internal sealed class FViewerPreview : IDisposable
         }
     }
 
+    private static string FindLumina()
+    {
+        var loaded = typeof(Lumina.GameData).Assembly.Location;
+        if (Path.IsPathFullyQualified(loaded) && File.Exists(loaded)) return loaded;
+        var hooks = Path.GetDirectoryName(typeof(Dalamud.Plugin.IDalamudPluginInterface).Assembly.Location);
+        if (!string.IsNullOrEmpty(hooks) && File.Exists(Path.Combine(hooks, "Lumina.dll")))
+            return Path.Combine(hooks, "Lumina.dll");
+        var cn = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+            "XIVLauncherCN", "addon", "Hooks", "dev", "Lumina.dll");
+        if (File.Exists(cn)) return cn;
+        throw new FileNotFoundException("未找到卫月的 Lumina.dll。请通过国服启动器更新卫月并重新启动游戏。");
+    }
+
+    private static string FindHost()
+    {
+        var root = Brio.PluginDirectory;
+        if (string.IsNullOrWhiteSpace(root) || !Path.IsPathFullyQualified(root))
+            throw new DirectoryNotFoundException("卫月未提供插件安装位置。请在插件管理器停用并重新启用 Brio。");
+        var folder = Path.Combine(root, "tools", "fviewer");
+        foreach (var name in new[] { "FViewerHost.exe", "FViewerHost.dll", "FViewerHost.deps.json",
+            "FViewerHost.runtimeconfig.json", "Microsoft.Web.WebView2.Core.dll", "Microsoft.Web.WebView2.WinForms.dll",
+            "runtimes/win-x64/native/WebView2Loader.dll" })
+            if (!File.Exists(Path.Combine(folder, name)))
+                throw new FileNotFoundException($"缺少 tools/fviewer/{name}。请在卫月重新安装奶龙版，或完整解压安装包。");
+        return Path.Combine(folder, "FViewerHost.exe");
+    }
+
+    private void ReportFailure(Exception ex)
+    {
+        var detail = ex.Message.Trim();
+        var text = ex switch
+        {
+            FileNotFoundException or DirectoryNotFoundException => detail,
+            TimeoutException => "播放器启动超时。请检查网络后重试。",
+            UnauthorizedAccessException => "无法访问播放器文件。请检查插件目录权限。",
+            _ when detail.StartsWith("WEBVIEW:") => "未检测到 WebView2 运行时。请从微软安装后重试。",
+            _ when detail.StartsWith("DOTNET:") => "请安装 .NET 10 桌面运行时 Windows x64，然后重试。",
+            _ when detail.StartsWith("DOWNLOAD:") => "无法从 GitHub 获取或校验播放器。请检查网络后重试。",
+            _ when detail.StartsWith("CACHE:") => "无法写入播放器缓存。请检查当前用户的本地应用数据目录权限。",
+            _ when detail.Contains("WebGL", StringComparison.OrdinalIgnoreCase) => "WebGL 初始化失败。请检查显卡驱动及硬件加速。",
+            _ => "播放器启动或运行失败。请先重试，仍失败时复制诊断信息。"
+        };
+        if (detail.StartsWith("WEBVIEW:"))
+        {
+            HelpLabel = "下载 WebView2";
+            HelpUrl = "https://developer.microsoft.com/zh-cn/microsoft-edge/webview2/";
+        }
+        else if (detail.StartsWith("DOTNET:"))
+        {
+            HelpLabel = "下载桌面运行时";
+            HelpUrl = "https://dotnet.microsoft.com/zh-cn/download/dotnet/10.0";
+        }
+        else
+        {
+            HelpLabel = "查看修复说明";
+            HelpUrl = "https://github.com/LainElaina/Brio-nailong#fviewer-help";
+        }
+        status = text;
+        Diagnostic = $"Brio {typeof(Brio).Assembly.GetName().Version} · FViewer\n{text}\n{ex.GetType().Name} · {detail.Split('\n')[0]}";
+        failed = true;
+    }
+
     private async Task Run(string sqpack)
     {
         var token = stop.Token;
         try
         {
-            var root = Path.GetDirectoryName(typeof(FViewerPreview).Assembly.Location)!;
-            var exe = Path.Combine(root, "tools", "fviewer", "FViewerHost.exe");
-            if (!File.Exists(exe)) throw new FileNotFoundException("缺少 tools/fviewer，请重新解压完整安装包");
+            var exe = FindHost();
+            if (!Directory.Exists(sqpack))
+                throw new DirectoryNotFoundException("找不到游戏 sqpack 目录，请检查国服启动器的游戏路径。");
             var start = new ProcessStartInfo(exe)
             {
                 UseShellExecute = false, CreateNoWindow = true, RedirectStandardInput = true,
@@ -110,7 +177,8 @@ internal sealed class FViewerPreview : IDisposable
             };
             start.ArgumentList.Add("--pipe");
             start.ArgumentList.Add(sqpack);
-            start.ArgumentList.Add(typeof(Lumina.GameData).Assembly.Location);
+            start.ArgumentList.Add(FindLumina());
+            start.Environment["DOTNET_DISABLE_GUI_ERRORS"] = "1";
             var local = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Microsoft", "dotnet");
             var desktop = Path.Combine(local, "shared", "Microsoft.WindowsDesktop.App");
             if (Directory.Exists(desktop) && Directory.GetDirectories(desktop, "10.*").Length > 0)
@@ -128,6 +196,10 @@ internal sealed class FViewerPreview : IDisposable
                 while (await process.StandardOutput.ReadLineAsync(token).ConfigureAwait(false) is { } line)
                     await Receive(line, token).ConfigureAwait(false);
                 var message = (await errors).Trim();
+                await process.WaitForExitAsync(token).WaitAsync(TimeSpan.FromSeconds(3), token);
+                if (process.ExitCode is unchecked((int)0x80008096) or unchecked((int)0x80008083) ||
+                    message.Contains("Microsoft.WindowsDesktop.App", StringComparison.OrdinalIgnoreCase))
+                    message = "DOTNET:" + message;
                 throw new InvalidOperationException(message.Length == 0 ? "播放器已退出" : message);
             }
             finally
@@ -143,7 +215,7 @@ internal sealed class FViewerPreview : IDisposable
             lock (sync)
             {
                 ready = false;
-                status = "预览不可用，请检查 WebView2、.NET 10 桌面运行时及网络。\n" + ex.Message.Split('\n')[0];
+                ReportFailure(ex);
             }
         }
         catch (Exception) when (token.IsCancellationRequested) { }

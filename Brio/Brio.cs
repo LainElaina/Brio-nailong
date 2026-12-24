@@ -58,6 +58,8 @@ public class Brio(IDalamudPluginInterface pluginInterface) : IAsyncDalamudPlugin
     public static IPluginLog Log { get; private set; } = null!;
     public static IFramework Framework { get; private set; } = null!;
     public static IDataManager DataManager { get; private set; } = null!;
+    // Dalamud can load plugin assemblies from a stream, leaving Assembly.Location empty.
+    internal static string? PluginDirectory { get; private set; } = System.IO.Path.GetDirectoryName(typeof(Brio).Assembly.Location);
     public static INotificationManager NotificationManager { get; private set; } = null!;
 
     private DiagnosticTracker _perfTracker = new("ServiceStartup", logInterval: 1, slowFrameThresholdMs: 1, slowFrameCooldownFrames: 1, []);
@@ -71,6 +73,7 @@ public class Brio(IDalamudPluginInterface pluginInterface) : IAsyncDalamudPlugin
 
             // Setup dalamud services
             var dalamudServices = new DalamudPluginService(_pluginInterface);
+            PluginDirectory = _pluginInterface.AssemblyLocation?.DirectoryName ?? PluginDirectory;
             Log = dalamudServices.Log;
             Framework = dalamudServices.Framework;
             DataManager = dalamudServices.DataManager;

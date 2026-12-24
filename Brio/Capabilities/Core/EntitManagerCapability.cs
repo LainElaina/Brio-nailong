@@ -84,22 +84,6 @@ public class EntitManagerCapability : Capability
                 worldObj.Clone();
         }
     }
-    public void DestroyAllSelected()
-    {
-        foreach(var id in _entityManager.SelectedEntities.ToList())
-        {
-            if(!_entityManager.TryGetEntity(id, out var entity))
-                continue;
-
-            if(entity.TryGetCapability<ActorLifetimeCapability>(out var actor) && actor.CanDestroy)
-                actor.Destroy();
-            else if(entity.TryGetCapability<LightLifetimeCapability>(out var light) && light.CanDestroy)
-                light.Destroy();
-            else if(entity.TryGetCapability<WorldObjectLifetimeCapability>(out var worldObj) && worldObj.CanDestroy)
-                worldObj.Destroy();
-        }
-    }
-
     public void SelectAllInHierarchy()
     {
         _entityManager.SelectAllSelectable();

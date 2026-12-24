@@ -65,6 +65,7 @@ public class MainWindow : Window, IDisposable
         _entityManager = entityManager;
         _gPoseService = gPoseService;
         _entitySelector = new(_entityManager, _gPoseService);
+        _gPoseService.OnGPoseStateChange += ResetHierarchy;
         _sceneService = sceneService;
         _projectWindow = projectWindow;
         _autoSaveService = autoSaveService;
@@ -123,6 +124,7 @@ public class MainWindow : Window, IDisposable
         try
         {
             DrawEntitySelector(rootEntity);
+            if (_entitySelector.DrawBatchTools()) return;
 
             var selected = _entityManager.SelectedEntity;
             var isUndocked = _entitySectionWindow.IsOpen;
@@ -287,8 +289,12 @@ public class MainWindow : Window, IDisposable
             FileUIHelpers.DrawProjectPopup(_sceneService, _entityManager, _projectWindow, _autoSaveService, _projectSystem);
     }
 
+    private void ResetHierarchy(bool _) => _entitySelector.ResetSelection();
+    public override void OnClose() => _entitySelector.ResetSelection();
+
     public void Dispose()
     {
+        _gPoseService.OnGPoseStateChange -= ResetHierarchy;
         _laugh.Dispose();
         GC.SuppressFinalize(this);
     }

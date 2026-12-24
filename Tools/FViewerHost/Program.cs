@@ -121,7 +121,14 @@ internal sealed class Viewer : Form
         catch (Exception ex)
         {
             if (IsDisposed) return;
-            Console.Error.WriteLine(ex.Message);
+            var prefix = ex switch
+            {
+                WebView2RuntimeNotFoundException => "WEBVIEW:",
+                UnauthorizedAccessException => "CACHE:",
+                HttpRequestException or TaskCanceledException or InvalidDataException => "DOWNLOAD:",
+                _ => ""
+            };
+            Console.Error.WriteLine(prefix + ex.Message);
             Close();
         }
     }

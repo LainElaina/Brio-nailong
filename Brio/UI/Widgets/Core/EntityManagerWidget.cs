@@ -25,7 +25,7 @@ public class EntityManagerWidget(EntitManagerCapability capability) : Widget<Ent
 
             ImGui.AlignTextToFramePadding();
             using(ImRaii.PushColor(ImGuiCol.Text, ThemeManager.CurrentTheme.Accent.AccentColor))
-                ImGui.Text($"{Capability.Entity.EntityManager.SelectedEntities.Count} Selected");
+                ImGui.Text($"已选择 {Capability.Entity.EntityManager.SelectedEntities.Count} 项");
 
             ImBrio.VerticalPadding(7);
 
@@ -99,9 +99,9 @@ public class EntityManagerWidget(EntitManagerCapability capability) : Widget<Ent
 
             ImBrio.VerticalSeparator(24, 1);
 
-            if(ImBrio.HoldButton("manager_destroyall", "", FontAwesomeIcon.Bomb, 1f, new(40, 0), centerTest: true, tooltip: "[长按销毁全部]", onlyIcon: true))
+            if(ImBrio.FontIconButton("manager_destroyall", FontAwesomeIcon.Trash, "批量删除所选…"))
             {
-                Capability.DestroyAllSelected();
+                Capability.Entity.EntityManager.BatchDeleteRequested = true;
             }
 
             ImBrio.VerticalSeparator(24, 1);

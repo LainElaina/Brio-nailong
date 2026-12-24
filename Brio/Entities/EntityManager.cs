@@ -38,6 +38,7 @@ public partial class EntityManager : MediatorSubscriberBase
     private readonly List<EntityId> _selectedEntities = [];
 
     public int SelectedEntitiesCount => _selectedEntities.Count;
+    internal bool BatchDeleteRequested { get; set; }
 
     public EntityId? SelectedEntityById => _selectedEntities.Count > 0 ? _selectedEntities[0] : (EntityId?)null;
     public Entity? SelectedEntity
@@ -79,6 +80,7 @@ public partial class EntityManager : MediatorSubscriberBase
             // remove folders on Gpose close. 
             if(message.NewState == false)
             {
+                BatchDeleteRequested = false;
                 var folders = _entityMap.Values.Where(e => e is FolderEntity).ToArray();
                 for(int i = 0; i < folders.Length; i++)
                 {
@@ -164,7 +166,7 @@ public partial class EntityManager : MediatorSubscriberBase
         entity.Parent?.RemoveChild(entity);
         if(dispose)
         {
-            foreach(var child in entity.Children)
+            foreach(var child in entity.Children.ToArray())
                 DetachEntity(child, true);
 
             entity.Dispose();

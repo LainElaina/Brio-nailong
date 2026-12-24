@@ -3,7 +3,7 @@
     "Author": "Minmoose, Asgard, MeowZWR and contributors / LainElaina & KanameMadoka520",
     "Name": "Brio 奶龙版",
     "InternalName": "Brio",
-    "AssemblyVersion": "0.8.2.2",
+    "AssemblyVersion": "0.8.2.3",
     "Description": "Brio 奶龙版（国服）\n支持角色外观与骨骼编辑、动作时间轴、灯光、镜头和世界物体管理。\n输入 /brio 打开主窗口。与原版 Brio 共用插件标识，请勿同时启用。",
     "ApplicableVersion": "any",
     "RepoUrl": "https://github.com/LainElaina/Brio-nailong",
@@ -20,13 +20,13 @@
     "LoadPriority": 0,
     "IconUrl": "https://raw.githubusercontent.com/LainElaina/Brio-nailong/main/Resources/Images/Nailong.png",
     "Punchline": "国服集体动作工具，支持角色摆姿、镜头和场景编辑。",
-    "Changelog": "R7 新增 Windows 实时预览（实验）。集体动作中打开「实体 → ＋ → 打开物体目录 → 特效」，勾选「实时预览 · FViewer」，搜索 ab_2bw015c1c 并悬停。支持锁定、暂停、重播、调整镜头和人偶间距。首次联网获取播放器，之后读取本机游戏资源。需要 WebView2 和 .NET 10 桌面运行时 x64。",
+    "Changelog": "0.8.2.3 修复 FViewer 在卫月内存加载时出现的 path1 错误，增加分项提示、重新检测和诊断复制。实体列表支持 Shift 连选和批量删除，支持选中同名实体，删除前确认数量。",
     "AcceptsFeedback": false,
     "DownloadCount": 4,
-    "TestingAssemblyVersion": "0.8.2.2",
+    "TestingAssemblyVersion": "0.8.2.3",
     "TestingDalamudApiLevel": 15,
-    "DownloadLinkInstall": "https://github.com/LainElaina/Brio-nailong/releases/download/v0.8.2.2-r7/BrioNailong-CN-0.8.2.2-r7.zip",
-    "DownloadLinkTesting": "https://github.com/LainElaina/Brio-nailong/releases/download/v0.8.2.2-r7/BrioNailong-CN-0.8.2.2-r7.zip",
-    "DownloadLinkUpdate": "https://github.com/LainElaina/Brio-nailong/releases/download/v0.8.2.2-r7/BrioNailong-CN-0.8.2.2-r7.zip"
+    "DownloadLinkInstall": "https://github.com/LainElaina/Brio-nailong/releases/download/v0.8.2.3/BrioNailong-CN-0.8.2.3.zip",
+    "DownloadLinkTesting": "https://github.com/LainElaina/Brio-nailong/releases/download/v0.8.2.3/BrioNailong-CN-0.8.2.3.zip",
+    "DownloadLinkUpdate": "https://github.com/LainElaina/Brio-nailong/releases/download/v0.8.2.3/BrioNailong-CN-0.8.2.3.zip"
   }
 ]

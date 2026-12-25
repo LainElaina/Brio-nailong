@@ -22,7 +22,7 @@
     "Punchline": "国服集体动作工具，支持角色摆姿、镜头和场景编辑。",
     "Changelog": "0.8.2.3 修复 FViewer 在卫月内存加载时出现的 path1 错误，增加分项提示、重新检测和诊断复制。实体列表支持 Shift 连选和批量删除，支持选中同名实体，删除前确认数量。",
     "AcceptsFeedback": false,
-    "DownloadCount": 10,
+    "DownloadCount": 11,
     "TestingAssemblyVersion": "0.8.2.3",
     "TestingDalamudApiLevel": 15,
     "DownloadLinkInstall": "https://github.com/LainElaina/Brio-nailong/releases/download/v0.8.2.3/BrioNailong-CN-0.8.2.3.zip",
